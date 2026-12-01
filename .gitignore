@@ -1,0 +1,15 @@
+# Local user data, resumes, and tracker files (kept private off GitHub)
+data/
+*.pdf
+*.docx
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+.env
+*.log

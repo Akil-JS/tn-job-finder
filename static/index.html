@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {}
+  </script>
+  <title>Tamil Nadu Job &amp; Company Finder</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">TN</div>
+        <div>
+          <p class="eyebrow">Tamil Nadu Career &amp; Employer Locator</p>
+          <p class="brand-subtitle">Matched to active resume &amp; district hiring hubs</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="open-resume-btn">
+          Resume Profile
+        </button>
+        <button type="button" class="btn btn-secondary" id="open-add-company-btn">
+          + Add Company
+        </button>
+        <button type="button" class="btn btn-ghost" id="open-settings-btn" aria-label="Display settings">
+          Settings
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero-card" aria-labelledby="main-content">
+      <div class="hero-copy">
+        <h1 id="main-content" tabindex="-1">Tamil Nadu Company &amp; Job Apply Finder</h1>
+        <p class="hero-desc">
+          Find verified employers, live web openings, and local hospitals/pharma units across Tamil Nadu,
+          scored against <strong id="hero-candidate-name">Nanjundeshwari G</strong>'s profile.
+        </p>
+      </div>
+
+      <aside class="profile-summary-card" aria-label="Loaded candidate summary">
+        <div class="profile-summary-head">
+          <div>
+            <p class="profile-name" id="summary-name">Loading profile…</p>
+            <p class="profile-role" id="summary-headline">—</p>
+          </div>
+          <span class="badge badge-accent" id="summary-level">Fresher / Trainee</span>
+        </div>
+        <p class="profile-meta" id="summary-location">—</p>
+        <div class="skill-chips" id="summary-skills" aria-label="Top matched resume skills"></div>
+      </aside>
+    </section>
+
+    <section class="kpi-strip" aria-label="Dashboard overview">
+      <article class="kpi-card">
+        <p class="kpi-label">Matched Companies</p>
+        <p class="kpi-value" id="kpi-companies">0</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Top Match Score</p>
+        <p class="kpi-value" id="kpi-top-score">—</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Saved Applications</p>
+        <p class="kpi-value" id="kpi-apps-total">0</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Applied / Interview</p>
+        <p class="kpi-value" id="kpi-apps-active">0</p>
+      </article>
+    </section>
+
+    <search aria-label="Filter Tamil Nadu companies and live search">
+      <form id="filter-form" class="filter-panel" action="/api/companies" method="GET">
+        <div class="filter-grid">
+          <div class="field">
+            <label for="city-input">Tamil Nadu City / District</label>
+            <input
+              type="text"
+              id="city-input"
+              name="city"
+              list="tn-places-list"
+              placeholder="e.g. Salem, Chennai, Coimbatore, Mettur"
+              autocomplete="address-level2"
+            >
+            <datalist id="tn-places-list"></datalist>
+          </div>
+
+          <div class="field">
+            <label for="domain-select">Industry / Domain</label>
+            <select id="domain-select" name="domain">
+              <option value="all">All Domains</option>
+              <option value="medical-coding">Medical Coding &amp; RCM</option>
+              <option value="pharma-clinical">Pharma, Clinical Research &amp; PV</option>
+              <option value="hospitals-diagnostics">Hospitals &amp; Diagnostics</option>
+              <option value="it-bpm-healthcare">IT / Healthcare BPM</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="keyword-input">Role / Skill / Company Keyword</label>
+            <input
+              type="search"
+              id="keyword-input"
+              name="q"
+              placeholder="e.g. ICD-10, CPT, Pharmacovigilance, Omega"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            >
+          </div>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary" id="apply-filters-btn">
+              Find Companies
+            </button>
+            <button type="button" class="btn btn-ghost" id="reset-filters-btn">
+              Reset
+            </button>
+            <button type="button" class="btn btn-secondary" id="live-discover-btn">
+              Live Web Search
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-secondary-row">
+          <div class="quick-cities" role="group" aria-label="Quick Tamil Nadu city filters">
+            <span class="quick-label">Quick Hubs:</span>
+            <button type="button" class="chip-btn" data-city="">All TN</button>
+            <button type="button" class="chip-btn" data-city="Salem">Salem (Near Mettur)</button>
+            <button type="button" class="chip-btn" data-city="Chennai">Chennai</button>
+            <button type="button" class="chip-btn" data-city="Coimbatore">Coimbatore</button>
+            <button type="button" class="chip-btn" data-city="Trichy">Trichy</button>
+            <button type="button" class="chip-btn" data-city="Madurai">Madurai</button>
+            <button type="button" class="chip-btn" data-city="Vellore">Vellore</button>
+            <button type="button" class="chip-btn" data-city="Hosur">Hosur</button>
+            <button type="button" class="chip-btn" data-city="Erode">Erode</button>
+            <button type="button" class="chip-btn" data-city="Tirunelveli">Tirunelveli</button>
+          </div>
+
+          <div class="filter-toggles">
+            <label class="checkbox-inline" for="nearby-checkbox">
+              <input type="checkbox" id="nearby-checkbox" name="include_nearby" checked>
+              <span>Include nearby TN hubs</span>
+            </label>
+            <label class="checkbox-inline" for="fresher-checkbox">
+              <input type="checkbox" id="fresher-checkbox" name="fresher_only">
+              <span>Fresher / Trainee friendly only</span>
+            </label>
+          </div>
+        </div>
+      </form>
+    </search>
+
+    <section class="portal-bar" aria-label="Direct job portal shortcuts for selected Tamil Nadu location">
+      <div class="portal-bar-head">
+        <h2>One-Click Job Board Launchers</h2>
+        <span class="muted-text" id="portal-scope-label">Scoped to current city &amp; role query</span>
+      </div>
+      <div class="portal-links" id="portal-shortcuts"></div>
+    </section>
+
+    <div class="tabs-container">
+      <div class="tablist" focusgroup="tablist nomemory" aria-label="Workspace views">
+        <button type="button" id="tab-directory" class="tab-btn" aria-selected="true" focusgroupstart>
+          Verified TN Directory <span class="tab-count" id="count-directory">0</span>
+        </button>
+        <button type="button" id="tab-discovery" class="tab-btn" aria-selected="false">
+          Live Web &amp; Map Results <span class="tab-count" id="count-discovery">0</span>
+        </button>
+        <button type="button" id="tab-tracker" class="tab-btn" aria-selected="false">
+          Application Tracker <span class="tab-count" id="count-tracker">0</span>
+        </button>
+      </div>
+
+      <div class="tab-panels">
+        <!-- Panel 1: Curated & Custom Directory -->
+        <div role="tabpanel" aria-labelledby="tab-directory" id="panel-directory" tabindex="0">
+          <div class="panel-body">
+            <div class="toolbar-row">
+              <div>
+                <h2 class="section-title">Verified Tamil Nadu Companies</h2>
+                <p class="section-sub" id="directory-status-text">Showing verified companies sorted by match score.</p>
+              </div>
+              <div class="export-group">
+                <a class="btn btn-secondary" id="export-xlsx-link" href="/api/export/xlsx">Export Excel (.xlsx)</a>
+                <a class="btn btn-secondary" id="export-csv-link" href="/api/export/csv?kind=companies">Export CSV</a>
+              </div>
+            </div>
+
+            <div tabindex="0" role="region" aria-labelledby="dir-table-caption" class="table-wrapper">
+              <table id="companies-table" class="data-table">
+                <caption id="dir-table-caption" class="visually-hidden">
+                  Verified Tamil Nadu companies matched to the active resume
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col" data-type="text">
+                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">
+                        Company
+                      </button>
+                    </th>
+                    <th scope="col" data-type="number" aria-sort="descending">
+                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">
+                        Match %
+                      </button>
+                    </th>
+                    <th scope="col" data-type="text">
+                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">
+                        TN Locations
+                      </button>
+                    </th>
+                    <th scope="col" data-type="text">
+                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">
+                        Domain
+                      </button>
+                    </th>
+                    <th scope="col">Target Roles &amp; Match Rationale</th>
+                    <th scope="col">Apply &amp; Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="companies-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Live Web & OpenStreetMap Discovery -->
+        <div role="tabpanel" aria-labelledby="tab-discovery" id="panel-discovery" hidden="until-found">
+          <div class="panel-body">
+            <div class="toolbar-row">
+              <div>
+                <h2 class="section-title">Live Web &amp; Local Facility Discovery</h2>
+                <p class="section-sub" id="discovery-status-text">
+                  Click "Live Web Search" above to fetch fresh web career links and OpenStreetMap local hospitals/pharma units for any Tamil Nadu town or district.
+                </p>
+              </div>
+              <button type="button" class="btn btn-primary" id="panel-discover-trigger">
+                Run Live Discovery Now
+              </button>
+            </div>
+
+            <div id="discovery-loading" class="loading-box" hidden>
+              <progress aria-label="Discovering Tamil Nadu companies"></progress>
+              <span>Searching DuckDuckGo web results &amp; OpenStreetMap Tamil Nadu locations…</span>
+            </div>
+
+            <div class="discovery-columns">
+              <section aria-labelledby="web-results-heading">
+                <h3 id="web-results-heading" class="sub-heading">Live Web Career &amp; Job Search Results</h3>
+                <div id="web-results-list" class="card-stack"></div>
+              </section>
+
+              <section aria-labelledby="osm-results-heading">
+                <h3 id="osm-results-heading" class="sub-heading">Local Hospitals &amp; Healthcare Facilities (OpenStreetMap)</h3>
+                <div id="osm-results-list" class="card-stack"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Job Application Tracker -->
+        <div role="tabpanel" aria-labelledby="tab-tracker" id="panel-tracker" hidden="until-found">
+          <div class="panel-body">
+            <div class="toolbar-row">
+              <div>
+                <h2 class="section-title">Job Application Tracker</h2>
+                <p class="section-sub">Track every company you apply to across Tamil Nadu. Saved in browser storage &amp; synced with server.</p>
+              </div>
+              <div class="export-group">
+                <button type="button" class="btn btn-primary" id="new-app-btn">+ Log Application</button>
+                <a class="btn btn-secondary" href="/api/export/csv?kind=applications">Export Tracker CSV</a>
+                <button type="button" class="btn btn-secondary" id="backup-json-btn">Backup (.json)</button>
+                <button type="button" class="btn btn-secondary" id="restore-json-btn">Restore (.json)</button>
+                <input type="file" id="restore-json-input" accept=".json,application/json" hidden>
+              </div>
+            </div>
+
+            <div class="tracker-summary-pills" id="tracker-status-summary"></div>
+
+            <div tabindex="0" role="region" aria-labelledby="tracker-table-caption" class="table-wrapper">
+              <table id="tracker-table" class="data-table tracker-data-table">
+                <caption id="tracker-table-caption" class="visually-hidden">
+                  Saved job applications and interview status
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Company</th>
+                    <th scope="col">City</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Applied / Follow-Up</th>
+                    <th scope="col">HR Contact &amp; Notes</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tracker-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Local Tamil Nadu Job &amp; Company Finder — Data stored locally in <code>d:\Sindhu\tn-job-finder\data</code>.</p>
+  </footer>
+
+  <!-- Single polite live announcer -->
+  <div id="live-status" role="status" aria-live="polite" class="visually-hidden"></div>
+  <div id="toast-banner" class="toast-banner" hidden></div>
+
+  <!-- Dialog 1: Tailored Cover Letter & HR Message Helper -->
+  <dialog id="cover-dialog" closedby="any" aria-labelledby="cover-dialog-title">
+    <div class="dialog-header">
+      <h1 id="cover-dialog-title">Tailored Cover Letter &amp; HR Intro</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost" aria-label="Close cover letter helper">Close</button>
+      </form>
+    </div>
+
+    <form id="cover-form" class="dialog-body">
+      <div class="dialog-grid-2">
+        <div class="field">
+          <label for="cover-company">Company Name</label>
+          <input type="text" id="cover-company" name="company_name" required>
+        </div>
+        <div class="field">
+          <label for="cover-city">Tamil Nadu City</label>
+          <input type="text" id="cover-city" name="city" list="tn-places-list" required>
+        </div>
+      </div>
+      <div class="dialog-grid-2">
+        <div class="field">
+          <label for="cover-role">Target Role</label>
+          <input type="text" id="cover-role" name="role" required>
+        </div>
+        <div class="field">
+          <label for="cover-domain">Domain Focus</label>
+          <select id="cover-domain" name="domain">
+            <option value="medical-coding">Medical Coding &amp; RCM</option>
+            <option value="pharma-clinical">Pharma / Clinical Research / PV</option>
+            <option value="hospitals-diagnostics">Hospitals &amp; Diagnostics</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dialog-inline-actions">
+        <button type="submit" class="btn btn-primary">Regenerate Draft</button>
+        <button type="button" class="btn btn-secondary" id="cover-track-btn">Save to Tracker</button>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="cover-subject">Email Subject</label>
+          <button type="button" class="btn-link" data-copy-target="cover-subject">Copy Subject</button>
+        </div>
+        <input type="text" id="cover-subject" readonly>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="cover-body">Cover Letter / Application Email</label>
+          <button type="button" class="btn-link" data-copy-target="cover-body">Copy Email Body</button>
+        </div>
+        <textarea id="cover-body" rows="9"></textarea>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="cover-short">Short HR / LinkedIn / WhatsApp Message</label>
+          <button type="button" class="btn-link" data-copy-target="cover-short">Copy Short Note</button>
+        </div>
+        <textarea id="cover-short" rows="3"></textarea>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog 2: Add Custom Company -->
+  <dialog id="company-dialog" closedby="any" aria-labelledby="company-dialog-title">
+    <div class="dialog-header">
+      <h1 id="company-dialog-title">Add Tamil Nadu Company</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost" aria-label="Close add company dialog">Close</button>
+      </form>
+    </div>
+
+    <form id="company-form" class="dialog-body">
+      <div class="field">
+        <label for="comp-name">Company Name <span aria-hidden="true">*</span></label>
+        <input type="text" id="comp-name" name="name" required data-error="comp-name-error">
+        <span id="comp-name-error" class="error-msg">Enter the company name.</span>
+      </div>
+
+      <div class="dialog-grid-2">
+        <div class="field">
+          <label for="comp-domain">Domain</label>
+          <select id="comp-domain" name="domain">
+            <option value="medical-coding">Medical Coding &amp; RCM</option>
+            <option value="pharma-clinical">Pharma / Clinical Research / PV</option>
+            <option value="hospitals-diagnostics">Hospitals &amp; Diagnostics</option>
+            <option value="it-bpm-healthcare">IT / Healthcare BPM</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="comp-cities">Tamil Nadu City / Cities (comma-separated)</label>
+          <input type="text" id="comp-cities" name="cities" list="tn-places-list" value="Salem" required>
+        </div>
+      </div>
+
+      <div class="dialog-grid-2">
+        <div class="field">
+          <label for="comp-careers">Careers / Apply URL</label>
+          <input type="url" id="comp-careers" name="careers_url" placeholder="https://..." autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="comp-website">Official Website</label>
+          <input type="url" id="comp-website" name="website" placeholder="https://..." autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="comp-roles">Target Roles (comma-separated)</label>
+        <input type="text" id="comp-roles" name="target_roles" value="Medical Coding Trainee, Pharmacist">
+      </div>
+
+      <div class="field">
+        <label for="comp-notes">Address / HR Contact / Notes</label>
+        <textarea id="comp-notes" name="notes" rows="3"></textarea>
+      </div>
+
+      <label class="checkbox-inline" for="comp-fresher">
+        <input type="checkbox" id="comp-fresher" name="fresher_friendly" checked>
+        <span>Fresher / Trainee friendly</span>
+      </label>
+
+      <div class="dialog-footer">
+        <button type="submit" class="btn btn-primary">Save Company to Directory</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog 3: Log / Edit Application -->
+  <dialog id="app-dialog" closedby="any" aria-labelledby="app-dialog-title">
+    <div class="dialog-header">
+      <h1 id="app-dialog-title">Log Job Application</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost" aria-label="Close application dialog">Close</button>
+      </form>
+    </div>
+
+    <form id="app-form" class="dialog-body">
+      <input type="hidden" id="app-id" name="id">
+      <div class="dialog-grid-2">
+        <div class="field">
+          <label for="app-company">Company Name <span aria-hidden="true">*</span></label>
+          <input type="text" id="app-company" name="company_name" required>
+        </div>
+        <div class="field">
+          <label for="app-city">City</label>
+          <input type="text" id="app-city" name="city" list="tn-places-list" value="Chennai" required>
+        </div>
+      </div>
+
+      <div class="dialog-grid-2">
+        <div class="field">
+          <label for="app-role">Role Applied</label>
+          <input type="text" id="app-role" name="role" value="Medical Coding Trainee" required>
+        </div>
+        <div class="field">
+          <label for="app-status">Application Status</label>
+          <select id="app-status" name="status">
+            <option value="To Apply">To Apply</option>
+            <option value="Applied">Applied</option>
+            <option value="Follow-up">Follow-up</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dialog-grid-2">
+        <div class="field">
+          <label for="app-applied-date">Applied Date</label>
+          <input type="date" id="app-applied-date" name="applied_date">
+        </div>
+        <div class="field">
+          <label for="app-followup-date">Follow-Up Date</label>
+          <input type="date" id="app-followup-date" name="follow_up_date">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="app-url">Apply / Career URL</label>
+        <input type="url" id="app-url" name="apply_url" placeholder="https://..." autocorrect="off" autocapitalize="none" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="app-contact">HR Name / Email / Phone</label>
+        <input type="text" id="app-contact" name="contact_info" placeholder="e.g. Rajesh D (Ref) / hr@company.com">
+      </div>
+
+      <div class="field">
+        <label for="app-notes">Notes</label>
+        <textarea id="app-notes" name="notes" rows="3"></textarea>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="submit" class="btn btn-primary">Save Application</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog 4: Candidate Resume Profile & Upload -->
+  <dialog id="resume-dialog" closedby="any" aria-labelledby="resume-dialog-title">
+    <div class="dialog-header">
+      <h1 id="resume-dialog-title">Candidate Profile &amp; Resume</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost" aria-label="Close resume profile dialog">Close</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <div class="resume-details-box" id="resume-details-box"></div>
+
+      <form id="resume-upload-form" class="upload-box">
+        <div class="field">
+          <label for="resume-file-input">Upload Updated or Different Resume (.pdf, .docx, .txt)</label>
+          <input type="file" id="resume-file-input" name="file" accept=".pdf,.docx,.txt" required>
+        </div>
+        <div class="dialog-inline-actions">
+          <button type="submit" class="btn btn-primary">Parse &amp; Re-Score Companies</button>
+          <button type="button" class="btn btn-secondary" id="reset-resume-btn">
+            Reset to Nanjundeshwari_G_Resume.pdf
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Dialog 5: Display Settings (Color Scheme Override) -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="dialog-header">
+      <h1 id="settings-dialog-title">Display Settings</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost" aria-label="Close settings dialog">Close</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <fieldset class="theme-fieldset">
+        <legend>Color Theme</legend>
+        <label class="radio-row">
+          <input type="radio" name="theme-mode" value="system">
+          <span id="theme-system-label">System default</span>
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="theme-mode" value="light">
+          <span>Light</span>
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="theme-mode" value="dark">
+          <span>Dark</span>
+        </label>
+      </fieldset>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
