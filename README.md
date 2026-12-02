@@ -53,6 +53,21 @@ This repository includes `render.yaml`, `Dockerfile`, `.gitignore` (excludes `da
 
 ---
 
+## Automated CI/CD (GitHub Actions + Render)
+
+Every push to `main` automatically runs through:
+1. **GitHub Actions CI** ([.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml)): Checks `static/app.js` syntax, compiles Python modules, and runs `pytest -v`.
+2. **Render Auto-Deploy (`autoDeployTrigger: checksPass`):** Configured in [render.yaml](render.yaml) so Render automatically deploys `https://tn-job-finder.onrender.com/` as soon as the GitHub Actions check passes (and skips deploying if tests fail).
+
+To deploy any future update:
+```powershell
+git add .
+git commit -m "Describe your update"
+git push origin main
+```
+
+---
+
 ## Run Tests
 
 ```powershell
