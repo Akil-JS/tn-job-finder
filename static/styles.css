@@ -1410,12 +1410,14 @@ a.btn {
 }
 
 .chat-msg p,
-.chat-msg ul {
+.chat-msg ul,
+.chat-msg ol {
   margin: 0;
 }
 
-.chat-msg ul {
-  padding-inline-start: 1.15rem;
+.chat-msg ul,
+.chat-msg ol {
+  padding-inline-start: 1.25rem;
   display: grid;
   gap: 0.2rem;
 }

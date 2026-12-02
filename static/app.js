@@ -1527,10 +1527,10 @@ async function fetchPrepAndAlerts() {
 
 function renderSafeFormattedLines(container, text) {
   const lines = String(text || "").split(/\r?\n/);
-  let currentUl = null;
+  let currentList = null;
+  let currentListTag = "";
 
   const appendFormattedText = (parent, lineText) => {
-    // Bold segments wrapped in **...** safely parsed without innerHTML
     const parts = lineText.split(/(\*\*[^*]+\*\*)/g);
     parts.forEach((part) => {
       if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
@@ -1544,20 +1544,26 @@ function renderSafeFormattedLines(container, text) {
   lines.forEach((raw) => {
     const trimmed = raw.trim();
     if (!trimmed) {
-      currentUl = null;
+      currentList = null;
+      currentListTag = "";
       return;
     }
-    if (trimmed.startsWith("- ") || trimmed.startsWith("* ") || /^\d+\.\s/.test(trimmed)) {
-      if (!currentUl) {
-        currentUl = document.createElement("ul");
-        container.appendChild(currentUl);
+    const isBullet = trimmed.startsWith("- ") || trimmed.startsWith("* ");
+    const isOrdered = /^\d+\.\s/.test(trimmed);
+    if (isBullet || isOrdered) {
+      const targetTag = isOrdered ? "ol" : "ul";
+      if (!currentList || currentListTag !== targetTag) {
+        currentList = document.createElement(targetTag);
+        currentListTag = targetTag;
+        container.appendChild(currentList);
       }
       const li = document.createElement("li");
       const cleanItem = trimmed.replace(/^([-*]|\d+\.)\s+/, "");
       appendFormattedText(li, cleanItem);
-      currentUl.appendChild(li);
+      currentList.appendChild(li);
     } else {
-      currentUl = null;
+      currentList = null;
+      currentListTag = "";
       const p = document.createElement("p");
       appendFormattedText(p, trimmed.replace(/^#+\s*/, ""));
       container.appendChild(p);
@@ -1634,6 +1640,8 @@ async function sendCopilotMessage(promptText) {
     state.copilotHistory.push({ role: "model", text: reply });
     const modeLabel = String(res.mode || "").startsWith("gemini")
       ? `Answered via Gemini (${res.mode.split(":")[1] || "AI"})`
+      : res.fallback_reason
+      ? `Built-In B.Pharm Assistant (Gemini note: ${res.fallback_reason})`
       : "Built-In B.Pharm Assistant";
     appendChatBubble(reply, { modeLabel });
   } catch (err) {

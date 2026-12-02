@@ -13,7 +13,7 @@ from app.resume_parser import ResumeProfile, SKILL_CATALOG
 
 INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 API_REVISION = "2026-05-20"
-DEFAULT_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.5-flash")
+DEFAULT_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-4-hydrogen")
 
 BPHARM_TRACKS: dict[str, str] = {
     "all": "All B.Pharm & Healthcare Careers in Tamil Nadu",
@@ -600,7 +600,9 @@ def ask_copilot(
     history: list[dict] | None = None,
 ) -> dict[str, str]:
     """Answer B.Pharm and TN healthcare career queries via Gemini Interactions API or built-in coach."""
-    key = (api_key or os.environ.get("GEMINI_API_KEY", "")).strip()
+    raw_key = api_key or os.environ.get("GEMINI_API_KEY", "")
+    key = "".join(raw_key.strip().strip('"').strip("'").split())
+    last_error = ""
     if key:
         comp_brief = "; ".join(
             f"{c['name']} [{c.get('domain', '')}] ({', '.join(c.get('cities', [])[:2])}, {c.get('match_score', 0)}%)"
@@ -657,28 +659,40 @@ def ask_copilot(
         }
 
         try:
-            with httpx.Client(timeout=20.0) as client:
+            with httpx.Client(timeout=15.0) as client:
                 for model_name in dict.fromkeys(m for m in model_candidates if m):
-                    resp = client.post(
-                        INTERACTIONS_URL,
-                        headers=headers,
-                        json={
-                            "model": model_name,
-                            "system_instruction": system_instruction,
-                            "input": prompt,
-                            "store": False,
-                        },
-                    )
-                    if resp.status_code == 200:
-                        reply_text = _extract_interaction_text(resp.json())
-                        if reply_text:
-                            return {"reply": reply_text, "mode": f"gemini:{model_name}"}
-                    if resp.status_code in (401, 403):
-                        break
-        except Exception:
-            pass
+                    try:
+                        resp = client.post(
+                            INTERACTIONS_URL,
+                            headers=headers,
+                            json={
+                                "model": model_name,
+                                "system_instruction": system_instruction,
+                                "input": prompt,
+                                "store": False,
+                            },
+                        )
+                        if resp.status_code == 200:
+                            reply_text = _extract_interaction_text(resp.json())
+                            if reply_text:
+                                return {"reply": reply_text, "mode": f"gemini:{model_name}"}
+                            last_error = f"{model_name}: empty response"
+                        else:
+                            err_code = ""
+                            try:
+                                err_obj = resp.json().get("error") or {}
+                                err_code = str(err_obj.get("code") or err_obj.get("message") or "")[:90]
+                            except Exception:
+                                pass
+                            last_error = f"{model_name}: HTTP {resp.status_code}" + (f" ({err_code})" if err_code else "")
+                        if resp.status_code in (401, 403):
+                            break
+                    except Exception as inner_exc:
+                        last_error = f"{model_name}: {type(inner_exc).__name__}"
+        except Exception as outer_exc:
+            last_error = type(outer_exc).__name__
 
-    return {
+    res: dict[str, str] = {
         "reply": _offline_copilot_reply(
             profile,
             message,
@@ -689,3 +703,6 @@ def ask_copilot(
         ),
         "mode": "built-in-assistant",
     }
+    if last_error:
+        res["fallback_reason"] = last_error
+    return res

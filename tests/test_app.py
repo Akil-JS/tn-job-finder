@@ -435,7 +435,7 @@ def test_bpharm_copilot_tracks_status_and_gemini_interactions(tmp_path: Path, mo
     monkeypatch.setattr(httpx, "Client", _FakeClient)
     gem_res = client.post(
         "/api/assistant/chat",
-        headers={"X-Gemini-Api-Key": "AQ.fake-unit-test-key"},
+        headers={"X-Gemini-Api-Key": ' "AQ.fake-unit-test-key" '},
         json={
             "message": "Top PV companies in Chennai?",
             "city": "Chennai",
@@ -447,6 +447,26 @@ def test_bpharm_copilot_tracks_status_and_gemini_interactions(tmp_path: Path, mo
     gem_data = gem_res.json()
     assert gem_data["mode"].startswith("gemini:")
     assert "IQVIA" in gem_data["reply"]
+
+    class _FailResponse:
+        status_code = 503
+
+        def json(self):
+            return {"error": {"code": "service_unavailable"}}
+
+    class _FailClient(_FakeClient):
+        def post(self, url, headers=None, json=None):
+            return _FailResponse()
+
+    monkeypatch.setattr(httpx, "Client", _FailClient)
+    fb_res = client.post(
+        "/api/assistant/chat",
+        headers={"X-Gemini-Api-Key": "AQ.fake-unit-test-key"},
+        json={"message": "hi"},
+    )
+    assert fb_res.status_code == 200
+    assert fb_res.json()["mode"] == "built-in-assistant"
+    assert "HTTP 503" in fb_res.json().get("fallback_reason", "")
 
 
 def test_offline_copilot_greeting_salary_10_questions_and_job_filter(tmp_path: Path, monkeypatch):
