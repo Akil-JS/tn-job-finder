@@ -10,6 +10,13 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+try:
+    from docx import Document
+    from docx.shared import Pt
+except ImportError:  # pragma: no cover
+    Document = None
+    Pt = None
+
 from app.resume_parser import ResumeProfile
 
 
@@ -116,6 +123,7 @@ def build_workbook_xlsx(
     companies: list[dict],
     applications: list[dict],
     profile: ResumeProfile,
+    open_jobs: list[dict] | None = None,
 ) -> bytes:
     """Create a multi-sheet styled Excel workbook with clickable apply links."""
     wb = Workbook()
@@ -214,6 +222,30 @@ def build_workbook_xlsx(
     _style_header(ws3, fill_hex="3D348B")
     _autofit_columns(ws3, max_width=70)
 
+    if open_jobs:
+        ws4 = wb.create_sheet("Open Job Postings")
+        ws4.append(["Job Title", "Company", "City", "Location", "Match %", "Fresher Fit", "Source", "Direct Apply Link"])
+        for idx, job in enumerate(open_jobs, start=2):
+            ws4.append(
+                [
+                    job.get("title", ""),
+                    job.get("company_name", ""),
+                    job.get("city", ""),
+                    job.get("location", ""),
+                    job.get("match_score", 0),
+                    job.get("fresher_fit", ""),
+                    job.get("source_ats", ""),
+                    job.get("apply_url", ""),
+                ]
+            )
+            url = job.get("apply_url", "")
+            if url.startswith("http"):
+                cell = ws4.cell(row=idx, column=8)
+                cell.hyperlink = url
+                cell.font = Font(color="0563C1", underline="single")
+        _style_header(ws4, fill_hex="0D5C63")
+        _autofit_columns(ws4)
+
     out = io.BytesIO()
     wb.save(out)
     return out.getvalue()
@@ -288,3 +320,47 @@ def generate_cover_letter(
         "email_body": email_body,
         "short_message": short_message,
     }
+
+
+def build_cover_letter_docx(
+    profile: ResumeProfile,
+    company_name: str,
+    city: str,
+    role: str,
+    domain: str = "medical-coding",
+    tailored_objective: str = "",
+    tailored_bullets: list[str] | None = None,
+) -> bytes:
+    """Create a formatted .docx tailored Cover Letter & Application Kit."""
+    if Document is None:
+        raise RuntimeError("python-docx is required for .docx export")
+
+    kit = generate_cover_letter(profile, company_name, city, role, domain)
+    doc = Document()
+
+    header = doc.add_heading(profile.name, level=1)
+    if header.runs and Pt is not None:
+        header.runs[0].font.size = Pt(16)
+
+    contact_parts = [p for p in (profile.headline, profile.phone, profile.email, profile.address or city) if p]
+    doc.add_paragraph(" | ".join(contact_parts))
+    doc.add_paragraph(f"Date: {datetime.now().strftime('%d %B %Y')}")
+    doc.add_paragraph(f"To: Hiring Team, {company_name} ({city}, Tamil Nadu)")
+    doc.add_paragraph(f"Subject: {kit['subject']}")
+
+    if tailored_objective:
+        doc.add_heading("Tailored Career Objective", level=2)
+        doc.add_paragraph(tailored_objective)
+
+    doc.add_heading("Application Letter", level=2)
+    for para in kit["email_body"].split("\n\n"):
+        doc.add_paragraph(para)
+
+    if tailored_bullets:
+        doc.add_heading("Role-Aligned Highlights", level=2)
+        for bullet in tailored_bullets:
+            doc.add_paragraph(bullet, style="List Bullet")
+
+    out = io.BytesIO()
+    doc.save(out)
+    return out.getvalue()

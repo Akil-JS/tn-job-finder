@@ -2,21 +2,32 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from app.assistant import BPHARM_TRACKS, INTERVIEW_BANK, analyze_job_fit, ask_copilot, compute_followup_alerts
 from app.discovery import discover_live
 from app.exporter import (
     build_applications_csv,
     build_companies_csv,
+    build_cover_letter_docx,
     build_workbook_xlsx,
     generate_cover_letter,
+)
+from app.jobs_fetcher import (
+    DEFAULT_SNAPSHOT_PATH,
+    collect_live_open_jobs,
+    fetch_company_exact_jobs,
+    load_open_jobs_snapshot,
+    save_open_jobs_snapshot,
+    score_job_posting,
 )
 import app.resume_parser as resume_parser
 from app.resume_parser import (
@@ -41,6 +52,28 @@ DATA_DIR = BASE_DIR / "data"
 UPLOADS_DIR = DATA_DIR / "uploads"
 STATIC_DIR = BASE_DIR / "static"
 PROFILE_CACHE_PATH = DATA_DIR / "profile.json"
+
+
+def _load_local_dotenv() -> None:
+    """Load gitignored local .env into environment once at startup (without overriding OS env)."""
+    env_file = BASE_DIR / ".env"
+    if not env_file.is_file():
+        return
+    try:
+        for raw_line in env_file.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key and value:
+                os.environ.setdefault(key, value)
+    except Exception:
+        pass
+
+
+_load_local_dotenv()
 
 
 class ApplicationCreate(BaseModel):
@@ -94,6 +127,30 @@ class TrackerSyncRequest(BaseModel):
     custom_companies: list[dict] = []
     profile: Optional[dict] = None
     force_profile: bool = False
+
+
+class JobAnalyzeRequest(BaseModel):
+    title: str = "Medical Coding Trainee"
+    company_name: str = ""
+    city: str = "Chennai"
+    jd_text: str = ""
+
+
+class CopilotChatRequest(BaseModel):
+    message: str
+    city: str = ""
+    domain: str = "all"
+    focus_area: str = "all"
+    history: list[dict] = []
+
+
+class CoverDocxRequest(BaseModel):
+    company_name: str
+    city: str = "Chennai"
+    role: str = "Medical Coding Trainee"
+    domain: str = "medical-coding"
+    tailored_objective: str = ""
+    tailored_bullets: list[str] = []
 
 
 def create_app(data_dir: Path | None = None) -> FastAPI:
@@ -208,6 +265,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             "domains": DOMAIN_META,
             "statuses": list(VALID_STATUSES),
             "nearby_map": NEARBY_CITY_MAP,
+            "bpharm_tracks": BPHARM_TRACKS,
+            "gemini_configured": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
         }
 
     @app.get("/api/profile")
@@ -357,6 +416,160 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             domain=payload.domain,
         )
 
+    @app.post("/api/export/cover-docx")
+    def export_cover_docx(payload: CoverDocxRequest):
+        if not payload.company_name.strip():
+            raise HTTPException(status_code=400, detail="Company name is required.")
+        profile = _current_profile()
+        blob = build_cover_letter_docx(
+            profile=profile,
+            company_name=payload.company_name.strip(),
+            city=payload.city,
+            role=payload.role,
+            domain=payload.domain,
+            tailored_objective=payload.tailored_objective,
+            tailored_bullets=payload.tailored_bullets,
+        )
+        safe_name = "".join(ch if ch.isalnum() else "_" for ch in payload.company_name.strip())[:30]
+        return Response(
+            content=blob,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": f'attachment; filename="Cover_Letter_{safe_name}.docx"'},
+        )
+
+    @app.get("/api/companies/{company_id}/jobs")
+    def get_company_exact_jobs(
+        company_id: str,
+        city: str = Query(default=""),
+        q: str = Query(default=""),
+    ):
+        companies = get_enriched_companies(store.list_custom_companies())
+        match = next((c for c in companies if c.get("id") == company_id), None)
+        if match is None:
+            raise HTTPException(status_code=404, detail="Company not found.")
+        profile = _current_profile()
+        return fetch_company_exact_jobs(match, city=city, query=q, profile=profile)
+
+    @app.get("/api/jobs")
+    def list_open_jobs(
+        city: str = Query(default=""),
+        include_nearby: bool = Query(default=True),
+        domain: str = Query(default="all"),
+        q: str = Query(default=""),
+        fresher_only: bool = Query(default=False),
+        walkin_only: bool = Query(default=False),
+        refresh: bool = Query(default=False),
+    ):
+        profile = _current_profile()
+        live_cache_path = active_data_dir / "open_jobs_cache.json"
+
+        snapshot = load_open_jobs_snapshot(live_cache_path)
+        default_snap = load_open_jobs_snapshot(DEFAULT_SNAPSHOT_PATH)
+        if not snapshot.get("jobs") or (
+            default_snap.get("updated_at", "") > snapshot.get("updated_at", "")
+            and len(default_snap.get("jobs", [])) >= len(snapshot.get("jobs", []))
+        ):
+            snapshot = default_snap
+
+        if refresh or not snapshot.get("jobs"):
+            live_jobs = collect_live_open_jobs(city=city, query=q, include_web=refresh)
+            if live_jobs:
+                snapshot = save_open_jobs_snapshot(live_jobs, live_cache_path)
+
+        raw_jobs = snapshot.get("jobs") or []
+        city_clean = city.strip().lower()
+        nearby_set: set[str] = set()
+        if city_clean and city_clean != "all":
+            nearby_set.add(city_clean)
+            if include_nearby:
+                for nb in NEARBY_CITY_MAP.get(city_clean, []):
+                    nearby_set.add(nb.lower())
+
+        q_clean = q.strip().lower()
+        scored: list[dict] = []
+        for raw_job in raw_jobs:
+            if domain and domain != "all" and raw_job.get("domain") != domain:
+                continue
+            job_city = (raw_job.get("city") or "").lower()
+            job_loc = (raw_job.get("location") or "").lower()
+            if nearby_set and not any(c in job_city or c in job_loc for c in nearby_set):
+                continue
+            if q_clean:
+                blob = f"{raw_job.get('title', '')} {raw_job.get('company_name', '')} {raw_job.get('location', '')} {raw_job.get('summary', '')}".lower()
+                if q_clean not in blob:
+                    continue
+            scored_job = score_job_posting(profile, raw_job, selected_city=city)
+            if fresher_only and scored_job.get("fresher_fit") != "Fresher Eligible":
+                continue
+            if walkin_only and not scored_job.get("is_walkin"):
+                continue
+            scored.append(scored_job)
+
+        scored.sort(key=lambda j: j.get("match_score", 0), reverse=True)
+        return {
+            "updated_at": snapshot.get("updated_at", ""),
+            "count": len(scored),
+            "jobs": scored,
+        }
+
+    @app.post("/api/assistant/analyze")
+    def assistant_analyze_job(payload: JobAnalyzeRequest):
+        if not (payload.jd_text.strip() or payload.title.strip()):
+            raise HTTPException(status_code=400, detail="Provide a job title or description to analyze.")
+        profile = _current_profile()
+        return analyze_job_fit(
+            profile=profile,
+            title=payload.title,
+            company_name=payload.company_name,
+            jd_text=payload.jd_text,
+            city=payload.city,
+        )
+
+    @app.get("/api/assistant/prep")
+    def assistant_prep(domain: str = Query(default="all")):
+        applications = store.list_applications()
+        alerts = compute_followup_alerts(applications)
+        if domain == "all":
+            questions = INTERVIEW_BANK
+        else:
+            questions = {domain: INTERVIEW_BANK.get(domain, []), "hr-fresher": INTERVIEW_BANK["hr-fresher"]}
+        return {
+            "followup_alerts": alerts,
+            "interview_bank": questions,
+        }
+
+    @app.get("/api/assistant/status")
+    def assistant_status():
+        return {
+            "gemini_configured": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
+            "tracks": BPHARM_TRACKS,
+        }
+
+    @app.post("/api/assistant/chat")
+    def assistant_chat(
+        payload: CopilotChatRequest,
+        x_gemini_api_key: Optional[str] = Header(default=None),
+    ):
+        if not payload.message.strip():
+            raise HTTPException(status_code=400, detail="Message cannot be empty.")
+        profile = _current_profile()
+        companies = _filter_and_score_companies(city=payload.city, domain=payload.domain)
+        snapshot = load_open_jobs_snapshot(active_data_dir / "open_jobs_cache.json")
+        if not snapshot.get("jobs"):
+            snapshot = load_open_jobs_snapshot(DEFAULT_SNAPSHOT_PATH)
+        open_jobs = [score_job_posting(profile, j, selected_city=payload.city) for j in snapshot.get("jobs", [])]
+        applications = store.list_applications()
+        return ask_copilot(
+            profile=profile,
+            message=payload.message.strip(),
+            companies=companies,
+            open_jobs=open_jobs,
+            applications=applications,
+            api_key=(x_gemini_api_key or "").strip(),
+            focus_area=payload.focus_area,
+            history=payload.history,
+        )
+
     @app.get("/api/export/xlsx")
     def export_xlsx(
         city: str = Query(default=""),
@@ -374,7 +587,11 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         )
         applications = store.list_applications()
         profile = _current_profile()
-        blob = build_workbook_xlsx(companies, applications, profile)
+        snapshot = load_open_jobs_snapshot(active_data_dir / "open_jobs_cache.json")
+        if not snapshot.get("jobs"):
+            snapshot = load_open_jobs_snapshot(DEFAULT_SNAPSHOT_PATH)
+        open_jobs = [score_job_posting(profile, j, selected_city=city) for j in snapshot.get("jobs", [])]
+        blob = build_workbook_xlsx(companies, applications, profile, open_jobs=open_jobs)
         return Response(
             content=blob,
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

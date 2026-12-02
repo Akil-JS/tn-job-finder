@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <script>
     try {
@@ -10,195 +10,399 @@
       if (savedScheme === "light" || savedScheme === "dark") {
         document.querySelector('meta[name="color-scheme"]').content = savedScheme;
       }
+      const themePrefs = JSON.parse(localStorage.getItem("tnjf_theme_prefs_v1") || "{}");
+      const root = document.documentElement;
+      if (themePrefs.accent) {
+        root.style.setProperty("--user-accent", themePrefs.accent);
+        root.dataset.customAccent = "true";
+      }
+      if (themePrefs.accentText) root.style.setProperty("--user-accent-text", themePrefs.accentText);
+      if (themePrefs.density) root.dataset.density = themePrefs.density;
+      if (themePrefs.radius) root.dataset.radius = themePrefs.radius;
     } catch (_) {}
   </script>
-  <title>Tamil Nadu Job &amp; Company Finder</title>
+  <title>Open Job Postings | TN B.Pharm &amp; Healthcare Studio</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="brand-block">
-        <div class="brand-mark" aria-hidden="true">TN</div>
-        <div>
-          <p class="eyebrow">Tamil Nadu Career &amp; Employer Locator</p>
-          <p class="brand-subtitle">Matched to active resume &amp; district hiring hubs</p>
+  <!-- Mobile Navigation Drawer (<dialog> modal per navigation-drawer guide) -->
+  <dialog class="Drawer" id="mobile-nav-drawer" aria-label="Mobile navigation drawer">
+    <div class="Drawer-scroller">
+      <nav class="Drawer-sheet" aria-label="Mobile Primary">
+        <div class="drawer-head">
+          <div class="brand-row">
+            <span class="brand-mark" aria-hidden="true">Rx</span>
+            <div>
+              <strong>TN B.Pharm Career</strong>
+              <p class="brand-tag">Job &amp; AI Studio</p>
+            </div>
+          </div>
+          <button type="button" id="drawer-close" class="btn btn-ghost btn-sm" aria-label="Close menu" autofocus>Close</button>
         </div>
-      </div>
-
-      <div class="header-actions">
-        <button type="button" class="btn btn-secondary" id="open-resume-btn">
-          Resume Profile
-        </button>
-        <button type="button" class="btn btn-secondary" id="open-add-company-btn">
-          + Add Company
-        </button>
-        <button type="button" class="btn btn-ghost" id="open-settings-btn" aria-label="Display settings">
-          Settings
-        </button>
-      </div>
+        <ul class="nav-list" id="mobile-nav-list"></ul>
+        <div class="drawer-footer-actions">
+          <button type="button" class="btn btn-secondary btn-sm full-width" id="drawer-resume-btn">
+            Candidate Resume Profile
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm full-width" id="drawer-theme-btn">
+            Theme Studio
+          </button>
+        </div>
+      </nav>
     </div>
-  </header>
+  </dialog>
 
-  <main class="page-shell">
-    <section class="hero-card" aria-labelledby="main-content">
-      <div class="hero-copy">
-        <h1 id="main-content" tabindex="-1">Tamil Nadu Company &amp; Job Apply Finder</h1>
-        <p class="hero-desc">
-          Find verified employers, live web openings, and local hospitals/pharma units across Tamil Nadu,
-          scored against <strong id="hero-candidate-name">Nanjundeshwari G</strong>'s profile.
-        </p>
+  <div class="app-shell">
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="app-sidebar" aria-label="Workspace navigation and candidate summary">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">Rx</div>
+        <div>
+          <p class="brand-name">TN Career Studio</p>
+          <p class="brand-tag">B.Pharm &amp; Medical Coding Hub</p>
+        </div>
       </div>
 
-      <aside class="profile-summary-card" aria-label="Loaded candidate summary">
-        <div class="profile-summary-head">
-          <div>
-            <p class="profile-name" id="summary-name">Loading profile…</p>
-            <p class="profile-role" id="summary-headline">—</p>
-          </div>
-          <span class="badge badge-accent" id="summary-level">Fresher / Trainee</span>
+      <nav class="sidebar-nav" aria-label="Primary">
+        <ul class="nav-list" id="desktop-nav-list">
+          <li>
+            <button type="button" class="nav-item" data-view="jobs" aria-current="page">
+              <span class="nav-item-text">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <span class="nav-label">Exact Job Postings</span>
+              </span>
+              <span class="nav-badge" id="nav-count-jobs">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="copilot">
+              <span class="nav-item-text">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5L12 3z"/><path d="M5 18l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z"/></svg>
+                <span class="nav-label">B.Pharm AI Copilot</span>
+              </span>
+              <span class="nav-badge badge-accent" id="nav-badge-ai">AI</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="directory">
+              <span class="nav-item-text">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+                <span class="nav-label">TN Company Directory</span>
+              </span>
+              <span class="nav-badge" id="nav-count-companies">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="discovery">
+              <span class="nav-item-text">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                <span class="nav-label">Live Web &amp; Map</span>
+              </span>
+              <span class="nav-badge" id="nav-count-discovery">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="analyzer">
+              <span class="nav-item-text">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span class="nav-label">Job Fit &amp; Cover Kit</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="tracker">
+              <span class="nav-item-text">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+                <span class="nav-label">Application Tracker</span>
+              </span>
+              <span class="nav-badge" id="nav-count-tracker">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="prep">
+              <span class="nav-item-text">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span class="nav-label">Interview &amp; Follow-Ups</span>
+              </span>
+              <span class="nav-badge badge-warn-dot" id="nav-count-alerts" hidden>0</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <section class="sidebar-profile" aria-label="Active candidate">
+        <div class="sidebar-profile-head">
+          <strong id="sidebar-name">Loading…</strong>
+          <span class="badge badge-accent" id="sidebar-level">Fresher</span>
         </div>
-        <p class="profile-meta" id="summary-location">—</p>
-        <div class="skill-chips" id="summary-skills" aria-label="Top matched resume skills"></div>
-      </aside>
-    </section>
+        <p class="muted-small" id="sidebar-headline">—</p>
+        <p class="muted-small" id="sidebar-city">—</p>
+        <div class="skill-chips" id="sidebar-skills"></div>
+        <button type="button" class="btn btn-secondary btn-sm full-width" id="sidebar-resume-btn">
+          Resume &amp; Skills
+        </button>
+      </section>
+    </aside>
 
-    <section class="kpi-strip" aria-label="Dashboard overview">
-      <article class="kpi-card">
-        <p class="kpi-label">Matched Companies</p>
-        <p class="kpi-value" id="kpi-companies">0</p>
-      </article>
-      <article class="kpi-card">
-        <p class="kpi-label">Top Match Score</p>
-        <p class="kpi-value" id="kpi-top-score">—</p>
-      </article>
-      <article class="kpi-card">
-        <p class="kpi-label">Saved Applications</p>
-        <p class="kpi-value" id="kpi-apps-total">0</p>
-      </article>
-      <article class="kpi-card">
-        <p class="kpi-label">Applied / Interview</p>
-        <p class="kpi-value" id="kpi-apps-active">0</p>
-      </article>
-    </section>
-
-    <search aria-label="Filter Tamil Nadu companies and live search">
-      <form id="filter-form" class="filter-panel" action="/api/companies" method="GET">
-        <div class="filter-grid">
-          <div class="field">
-            <label for="city-input">Tamil Nadu City / District</label>
-            <input
-              type="text"
-              id="city-input"
-              name="city"
-              list="tn-places-list"
-              placeholder="e.g. Salem, Chennai, Coimbatore, Mettur"
-              autocomplete="address-level2"
-            >
-            <datalist id="tn-places-list"></datalist>
-          </div>
-
-          <div class="field">
-            <label for="domain-select">Industry / Domain</label>
-            <select id="domain-select" name="domain">
-              <option value="all">All Domains</option>
-              <option value="medical-coding">Medical Coding &amp; RCM</option>
-              <option value="pharma-clinical">Pharma, Clinical Research &amp; PV</option>
-              <option value="hospitals-diagnostics">Hospitals &amp; Diagnostics</option>
-              <option value="it-bpm-healthcare">IT / Healthcare BPM</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="keyword-input">Role / Skill / Company Keyword</label>
-            <input
-              type="search"
-              id="keyword-input"
-              name="q"
-              placeholder="e.g. ICD-10, CPT, Pharmacovigilance, Omega"
-              autocorrect="off"
-              autocapitalize="none"
-              spellcheck="false"
-            >
-          </div>
-
-          <div class="filter-actions">
-            <button type="submit" class="btn btn-primary" id="apply-filters-btn">
-              Find Companies
-            </button>
-            <button type="button" class="btn btn-ghost" id="reset-filters-btn">
-              Reset
-            </button>
-            <button type="button" class="btn btn-secondary" id="live-discover-btn">
-              Live Web Search
-            </button>
-          </div>
-        </div>
-
-        <div class="filter-secondary-row">
-          <div class="quick-cities" role="group" aria-label="Quick Tamil Nadu city filters">
-            <span class="quick-label">Quick Hubs:</span>
-            <button type="button" class="chip-btn" data-city="">All TN</button>
-            <button type="button" class="chip-btn" data-city="Salem">Salem (Near Mettur)</button>
-            <button type="button" class="chip-btn" data-city="Chennai">Chennai</button>
-            <button type="button" class="chip-btn" data-city="Coimbatore">Coimbatore</button>
-            <button type="button" class="chip-btn" data-city="Trichy">Trichy</button>
-            <button type="button" class="chip-btn" data-city="Madurai">Madurai</button>
-            <button type="button" class="chip-btn" data-city="Vellore">Vellore</button>
-            <button type="button" class="chip-btn" data-city="Hosur">Hosur</button>
-            <button type="button" class="chip-btn" data-city="Erode">Erode</button>
-            <button type="button" class="chip-btn" data-city="Tirunelveli">Tirunelveli</button>
-          </div>
-
-          <div class="filter-toggles">
-            <label class="checkbox-inline" for="nearby-checkbox">
-              <input type="checkbox" id="nearby-checkbox" name="include_nearby" checked>
-              <span>Include nearby TN hubs</span>
-            </label>
-            <label class="checkbox-inline" for="fresher-checkbox">
-              <input type="checkbox" id="fresher-checkbox" name="fresher_only">
-              <span>Fresher / Trainee friendly only</span>
-            </label>
+    <!-- Main Workspace Area -->
+    <div class="app-main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="drawer-open"
+            class="btn btn-ghost btn-sm mobile-only"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+            <span>Menu</span>
+          </button>
+          <div class="topbar-titles">
+            <h1 id="main-heading" tabindex="-1" class="topbar-title">Exact Tamil Nadu Job Postings</h1>
+            <p class="topbar-sub" id="topbar-subtitle">Matched B.Pharm &amp; Medical Coding openings</p>
           </div>
         </div>
-      </form>
-    </search>
 
-    <section class="portal-bar" aria-label="Direct job portal shortcuts for selected Tamil Nadu location">
-      <div class="portal-bar-head">
-        <h2>One-Click Job Board Launchers</h2>
-        <span class="muted-text" id="portal-scope-label">Scoped to current city &amp; role query</span>
-      </div>
-      <div class="portal-links" id="portal-shortcuts"></div>
-    </section>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="open-copilot-btn">
+            B.Pharm Copilot
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="open-theme-btn">
+            Theme
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm hide-xs" id="open-add-company-btn">
+            + Company
+          </button>
+        </div>
+      </header>
 
-    <div class="tabs-container">
-      <div class="tablist" focusgroup="tablist nomemory" aria-label="Workspace views">
-        <button type="button" id="tab-directory" class="tab-btn" aria-selected="true" focusgroupstart>
-          Verified TN Directory <span class="tab-count" id="count-directory">0</span>
-        </button>
-        <button type="button" id="tab-discovery" class="tab-btn" aria-selected="false">
-          Live Web &amp; Map Results <span class="tab-count" id="count-discovery">0</span>
-        </button>
-        <button type="button" id="tab-tracker" class="tab-btn" aria-selected="false">
-          Application Tracker <span class="tab-count" id="count-tracker">0</span>
-        </button>
-      </div>
+      <main class="workspace-content">
+        <!-- Quick B.Pharm Career Track Launcher -->
+        <section class="track-banner" aria-label="B.Pharm Career Pathways">
+          <div class="track-banner-head">
+            <div>
+              <p class="track-eyebrow">B.Pharm &amp; Healthcare Tracks Across Tamil Nadu</p>
+              <p class="track-sub">Filter jobs by pharmacy career stream or launch guided interview coaching.</p>
+            </div>
+            <span class="badge" id="gemini-status-pill">Assistant Ready</span>
+          </div>
+          <div class="quick-cities scrollable-row" role="group" aria-label="Quick B.Pharm stream filters">
+            <button type="button" class="chip-btn track-chip-btn" data-domain="all" data-q="">All B.Pharm</button>
+            <button type="button" class="chip-btn track-chip-btn" data-domain="medical-coding" data-q="Coding">Medical Coding</button>
+            <button type="button" class="chip-btn track-chip-btn" data-domain="pharma-clinical" data-q="Pharmacovigilance">Pharmacovigilance (PV)</button>
+            <button type="button" class="chip-btn track-chip-btn" data-domain="pharma-clinical" data-q="QA">Pharma QA / QC</button>
+            <button type="button" class="chip-btn track-chip-btn" data-domain="hospitals-diagnostics" data-q="Pharmacist">Hospital Pharmacist</button>
+          </div>
+        </section>
 
-      <div class="tab-panels">
-        <!-- Panel 1: Curated & Custom Directory -->
-        <div role="tabpanel" aria-labelledby="tab-directory" id="panel-directory" tabindex="0">
-          <div class="panel-body">
+        <!-- Global Search & Tamil Nadu Location Bar (collapsible on mobile for clean thumb UX) -->
+        <search aria-label="Filter Tamil Nadu jobs and companies">
+          <details class="filter-panel filter-collapse" open id="filter-details">
+            <summary class="filter-summary">
+              <span>Search &amp; Tamil Nadu District Filters</span>
+              <span class="muted-small" id="filter-summary-badge">All TN</span>
+            </summary>
+            <form id="filter-form" class="filter-form-inner" action="/api/companies" method="GET">
+              <div class="filter-grid">
+                <div class="field">
+                  <label for="city-input">Tamil Nadu City / District</label>
+                  <input
+                    type="text"
+                    id="city-input"
+                    name="city"
+                    list="tn-places-list"
+                    placeholder="e.g. Salem, Chennai, Coimbatore, Hosur"
+                    autocomplete="address-level2"
+                  >
+                  <datalist id="tn-places-list"></datalist>
+                </div>
+
+                <div class="field">
+                  <label for="domain-select">Industry / Domain</label>
+                  <select id="domain-select" name="domain">
+                    <option value="all">All Domains</option>
+                    <option value="medical-coding">Medical Coding &amp; RCM</option>
+                    <option value="pharma-clinical">Pharma, Clinical Research, QA/QC &amp; PV</option>
+                    <option value="hospitals-diagnostics">Hospitals &amp; Diagnostics</option>
+                    <option value="it-bpm-healthcare">IT / Healthcare BPM</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="keyword-input">Role / Skill / Company Keyword</label>
+                  <input
+                    type="search"
+                    id="keyword-input"
+                    name="q"
+                    placeholder="e.g. B.Pharm, ICD-10, PV, QA, Pharmacist"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                  >
+                </div>
+
+                <div class="filter-actions">
+                  <button type="submit" class="btn btn-primary" id="apply-filters-btn">Apply Filter</button>
+                  <button type="button" class="btn btn-ghost" id="reset-filters-btn">Reset</button>
+                  <button type="button" class="btn btn-secondary" id="live-discover-btn">Web &amp; Map</button>
+                </div>
+              </div>
+
+              <div class="filter-secondary-row">
+                <div class="quick-cities scrollable-row" role="group" aria-label="Quick Tamil Nadu city filters">
+                  <span class="quick-label">TN Hubs:</span>
+                  <button type="button" class="chip-btn" data-city="">All TN</button>
+                  <button type="button" class="chip-btn" data-city="Salem">Salem / Mettur</button>
+                  <button type="button" class="chip-btn" data-city="Chennai">Chennai</button>
+                  <button type="button" class="chip-btn" data-city="Coimbatore">Coimbatore</button>
+                  <button type="button" class="chip-btn" data-city="Trichy">Trichy</button>
+                  <button type="button" class="chip-btn" data-city="Madurai">Madurai</button>
+                  <button type="button" class="chip-btn" data-city="Vellore">Vellore</button>
+                  <button type="button" class="chip-btn" data-city="Hosur">Hosur</button>
+                  <button type="button" class="chip-btn" data-city="Erode">Erode</button>
+                </div>
+
+                <div class="filter-toggles">
+                  <label class="checkbox-inline" for="nearby-checkbox">
+                    <input type="checkbox" id="nearby-checkbox" name="include_nearby" checked>
+                    <span>Nearby hubs</span>
+                  </label>
+                  <label class="checkbox-inline" for="fresher-checkbox">
+                    <input type="checkbox" id="fresher-checkbox" name="fresher_only">
+                    <span>Fresher only</span>
+                  </label>
+                  <label class="checkbox-inline" for="walkin-checkbox">
+                    <input type="checkbox" id="walkin-checkbox" name="walkin_only">
+                    <span>Walk-in drives</span>
+                  </label>
+                </div>
+              </div>
+            </form>
+          </details>
+        </search>
+
+        <!-- KPI Summary -->
+        <section class="kpi-strip" aria-label="Dashboard metrics">
+          <article class="kpi-card">
+            <p class="kpi-label">Exact Postings</p>
+            <p class="kpi-value" id="kpi-jobs">0</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">TN Employers</p>
+            <p class="kpi-value" id="kpi-companies">0</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">Tracked Apps</p>
+            <p class="kpi-value" id="kpi-apps-total">0</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">Follow-Ups Due</p>
+            <p class="kpi-value" id="kpi-followups">0</p>
+          </article>
+        </section>
+
+        <!-- VIEW 1: Exact Open Job Postings -->
+        <section id="view-jobs" class="view-section" aria-labelledby="jobs-view-heading">
+          <div class="surface-card">
             <div class="toolbar-row">
               <div>
-                <h2 class="section-title">Verified Tamil Nadu Companies</h2>
-                <p class="section-sub" id="directory-status-text">Showing verified companies sorted by match score.</p>
+                <h2 id="jobs-view-heading" class="section-title">Direct Job Postings Across Tamil Nadu</h2>
+                <p class="section-sub" id="jobs-status-text">
+                  Loaded from Workday, Oracle Cloud, SmartRecruiters, and direct career feeds.
+                </p>
               </div>
               <div class="export-group">
-                <a class="btn btn-secondary" id="export-xlsx-link" href="/api/export/xlsx">Export Excel (.xlsx)</a>
-                <a class="btn btn-secondary" id="export-csv-link" href="/api/export/csv?kind=companies">Export CSV</a>
+                <button type="button" class="btn btn-primary btn-sm" id="refresh-live-jobs-btn">
+                  Refresh Live Jobs
+                </button>
+                <a class="btn btn-secondary btn-sm" id="jobs-export-xlsx-link" href="/api/export/xlsx">Export Excel</a>
+              </div>
+            </div>
+
+            <div class="portal-strip" aria-label="Direct portal launchers">
+              <span class="quick-label">Job Boards &amp; HR:</span>
+              <div id="portal-shortcuts" class="portal-links scrollable-row"></div>
+            </div>
+
+            <div id="jobs-loading" class="loading-box" hidden>
+              <progress aria-label="Refreshing live job postings"></progress>
+              <span>Fetching live job requisitions from Tamil Nadu ATS portals…</span>
+            </div>
+
+            <div id="jobs-grid" class="jobs-grid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: B.Pharm AI Career Copilot Workspace -->
+        <section id="view-copilot" class="view-section" aria-labelledby="copilot-view-heading" hidden>
+          <div class="surface-card copilot-workspace">
+            <div class="toolbar-row">
+              <div>
+                <h2 id="copilot-view-heading" class="section-title">B.Pharm &amp; Healthcare AI Career Copilot</h2>
+                <p class="section-sub">Ask about Pharmacovigilance, ICSR, GMP QA/QC, Medical Coding, Hospital Pharmacy, or Tamil Nadu employers.</p>
+              </div>
+              <div class="export-group">
+                <span class="badge badge-accent" id="copilot-mode-badge">Checking AI…</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="copilot-clear-btn">New Chat</button>
+              </div>
+            </div>
+
+            <div class="copilot-controls-bar">
+              <div class="field copilot-track-field">
+                <label for="copilot-focus-select">B.Pharm Career Track Focus</label>
+                <select id="copilot-focus-select">
+                  <option value="all">All B.Pharm &amp; Healthcare Careers</option>
+                  <option value="medical-coding">Medical Coding &amp; RCM (ICD-10 / CPT)</option>
+                  <option value="pharmacovigilance">Pharmacovigilance / Drug Safety / ICSR</option>
+                  <option value="qa-qc-pharma">Pharma QA / QC, GMP &amp; Regulatory</option>
+                  <option value="clinical-research">Clinical Research &amp; CDM</option>
+                  <option value="hospital-clinical">Hospital Pharmacist / MRD / TNPSC MRB</option>
+                </select>
+              </div>
+
+              <details class="key-details">
+                <summary>Optional: Session API Key Override</summary>
+                <div class="field key-field">
+                  <label for="gemini-key-input">Gemini API Key (kept in browser session only)</label>
+                  <input type="password" id="gemini-key-input" placeholder="Uses server config if blank" autocomplete="off">
+                </div>
+              </details>
+            </div>
+
+            <div class="quick-cities scrollable-row" role="group" aria-label="B.Pharm AI Copilot quick prompts">
+              <button type="button" class="chip-btn copilot-prompt-btn" data-track="all" data-prompt="Compare the top B.Pharm career options in Tamil Nadu (Medical Coding vs Pharmacovigilance vs Pharma QA/QC vs Hospital Pharmacist) for freshers near Salem and Chennai.">Compare B.Pharm Careers</button>
+              <button type="button" class="chip-btn copilot-prompt-btn" data-track="pharmacovigilance" data-prompt="Explain the 4 mandatory elements of a valid ICSR, MedDRA coding levels, and which Tamil Nadu companies hire B.Pharm freshers in Pharmacovigilance.">PV &amp; ICSR Guide</button>
+              <button type="button" class="chip-btn copilot-prompt-btn" data-track="qa-qc-pharma" data-prompt="Prepare me for a B.Pharm Pharma QA/QC interview in Chennai or Hosur covering ALCOA+, OOS vs OOT, CAPA, and HPLC.">QA / QC GMP Prep</button>
+              <button type="button" class="chip-btn copilot-prompt-btn" data-track="medical-coding" data-prompt="Quiz me on ICD-10-CM, CPT, and HCPCS drug J-codes tailored for a B.Pharm fresher.">ICD-10 / CPT Quiz</button>
+              <button type="button" class="chip-btn copilot-prompt-btn" data-track="hospital-clinical" data-prompt="List major hospitals in Salem, Mettur, Coimbatore, and Chennai hiring B.Pharm Hospital Pharmacists plus key dispensing safety interview questions.">Hospital Pharmacist Prep</button>
+              <button type="button" class="chip-btn copilot-prompt-btn" data-track="all" data-prompt="Write a crisp self-introduction and HR outreach email highlighting my B.Pharm degree and job readiness in Tamil Nadu.">Draft B.Pharm Intro &amp; Email</button>
+            </div>
+
+            <div id="copilot-log" class="copilot-log copilot-log-main" role="log" aria-live="polite"></div>
+
+            <form id="copilot-form" class="copilot-input-row">
+              <label for="copilot-input" class="visually-hidden">Ask the B.Pharm career copilot</label>
+              <input type="text" id="copilot-input" placeholder="Ask about B.Pharm jobs, ICSR, QA/QC GMP, ICD-10, salary, or draft emails…" required>
+              <button type="submit" class="btn btn-primary" id="copilot-send-btn">Ask AI</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW 3: Verified TN Company Directory -->
+        <section id="view-directory" class="view-section" aria-labelledby="dir-view-heading" hidden>
+          <div class="surface-card">
+            <div class="toolbar-row">
+              <div>
+                <h2 id="dir-view-heading" class="section-title">Verified Tamil Nadu Employers</h2>
+                <p class="section-sub" id="directory-status-text">Tap "Exact Jobs" on any employer to check live openings or HR recruiter lookup.</p>
+              </div>
+              <div class="export-group">
+                <a class="btn btn-secondary btn-sm" id="export-xlsx-link" href="/api/export/xlsx">Export Excel</a>
+                <a class="btn btn-secondary btn-sm" id="export-csv-link" href="/api/export/csv?kind=companies">Export CSV</a>
               </div>
             </div>
 
@@ -210,82 +414,106 @@
                 <thead>
                   <tr>
                     <th scope="col" data-type="text">
-                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">
-                        Company
-                      </button>
+                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">Company</button>
                     </th>
                     <th scope="col" data-type="number" aria-sort="descending">
-                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">
-                        Match %
-                      </button>
+                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">Match %</button>
                     </th>
                     <th scope="col" data-type="text">
-                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">
-                        TN Locations
-                      </button>
+                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">TN Locations</button>
                     </th>
                     <th scope="col" data-type="text">
-                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">
-                        Domain
-                      </button>
+                      <button type="button" commandfor="companies-table" command="--sort" aria-description="Sortable">Domain</button>
                     </th>
                     <th scope="col">Target Roles &amp; Match Rationale</th>
-                    <th scope="col">Apply &amp; Actions</th>
+                    <th scope="col">Exact Jobs &amp; Apply Actions</th>
                   </tr>
                 </thead>
                 <tbody id="companies-tbody"></tbody>
               </table>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Panel 2: Live Web & OpenStreetMap Discovery -->
-        <div role="tabpanel" aria-labelledby="tab-discovery" id="panel-discovery" hidden="until-found">
-          <div class="panel-body">
+        <!-- VIEW 4: Live Web & OpenStreetMap Discovery -->
+        <section id="view-discovery" class="view-section" aria-labelledby="disc-view-heading" hidden>
+          <div class="surface-card">
             <div class="toolbar-row">
               <div>
-                <h2 class="section-title">Live Web &amp; Local Facility Discovery</h2>
-                <p class="section-sub" id="discovery-status-text">
-                  Click "Live Web Search" above to fetch fresh web career links and OpenStreetMap local hospitals/pharma units for any Tamil Nadu town or district.
-                </p>
+                <h2 id="disc-view-heading" class="section-title">Live Web &amp; Local Facility Discovery</h2>
+                <p class="section-sub" id="discovery-status-text">Search DuckDuckGo, Wikidata, Wikipedia, and OpenStreetMap for any Tamil Nadu town or district.</p>
               </div>
-              <button type="button" class="btn btn-primary" id="panel-discover-trigger">
-                Run Live Discovery Now
-              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="panel-discover-trigger">Run Live Discovery</button>
             </div>
 
             <div id="discovery-loading" class="loading-box" hidden>
               <progress aria-label="Discovering Tamil Nadu companies"></progress>
-              <span>Searching DuckDuckGo web results &amp; OpenStreetMap Tamil Nadu locations…</span>
+              <span>Searching web links &amp; OpenStreetMap Tamil Nadu locations…</span>
             </div>
 
             <div class="discovery-columns">
               <section aria-labelledby="web-results-heading">
-                <h3 id="web-results-heading" class="sub-heading">Live Web Career &amp; Job Search Results</h3>
+                <h3 id="web-results-heading" class="sub-heading">Web Career &amp; Organization Results</h3>
                 <div id="web-results-list" class="card-stack"></div>
               </section>
-
               <section aria-labelledby="osm-results-heading">
-                <h3 id="osm-results-heading" class="sub-heading">Local Hospitals &amp; Healthcare Facilities (OpenStreetMap)</h3>
+                <h3 id="osm-results-heading" class="sub-heading">Local Hospitals &amp; Pharma Sites (OSM)</h3>
                 <div id="osm-results-list" class="card-stack"></div>
               </section>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Panel 3: Job Application Tracker -->
-        <div role="tabpanel" aria-labelledby="tab-tracker" id="panel-tracker" hidden="until-found">
-          <div class="panel-body">
+        <!-- VIEW 5: Job Fit Analyzer & Tailored Application Kit -->
+        <section id="view-analyzer" class="view-section" aria-labelledby="analyzer-view-heading" hidden>
+          <div class="surface-card">
+            <div>
+              <h2 id="analyzer-view-heading" class="section-title">Job Fit &amp; Tailored Application Kit</h2>
+              <p class="section-sub">Paste any B.Pharm, PV, QA/QC, Hospital, or Medical Coding job description to see skill fit, tailored resume bullets, and download a `.docx` cover letter.</p>
+            </div>
+
+            <form id="analyzer-form" class="analyzer-form">
+              <div class="filter-grid">
+                <div class="field">
+                  <label for="an-title">Job Title</label>
+                  <input type="text" id="an-title" name="title" value="Medical Coding Trainee" required>
+                </div>
+                <div class="field">
+                  <label for="an-company">Company Name</label>
+                  <input type="text" id="an-company" name="company_name" value="Vee Healthtek" required>
+                </div>
+                <div class="field">
+                  <label for="an-city">Tamil Nadu City</label>
+                  <input type="text" id="an-city" name="city" list="tn-places-list" value="Salem" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="an-jd">Paste Job Description / Requirements</label>
+                <textarea id="an-jd" name="jd_text" rows="5" placeholder="Paste skills, eligibility (B.Pharm / Pharmacovigilance / QA / QC / ICD-10 / CPT / Fresher)..."></textarea>
+              </div>
+              <div class="dialog-inline-actions">
+                <button type="submit" class="btn btn-primary">Analyze Job Fit</button>
+                <button type="button" class="btn btn-secondary" id="an-download-docx-btn">Download Cover Letter (.docx)</button>
+              </div>
+            </form>
+
+            <div id="analyzer-result" class="analyzer-output" hidden></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: Job Application Tracker -->
+        <section id="view-tracker" class="view-section" aria-labelledby="tracker-view-heading" hidden>
+          <div class="surface-card">
             <div class="toolbar-row">
               <div>
-                <h2 class="section-title">Job Application Tracker</h2>
-                <p class="section-sub">Track every company you apply to across Tamil Nadu. Saved in browser storage &amp; synced with server.</p>
+                <h2 id="tracker-view-heading" class="section-title">Job Application Tracker</h2>
+                <p class="section-sub">Saved in browser storage &amp; synced with server. Backup (.json) anytime.</p>
               </div>
               <div class="export-group">
-                <button type="button" class="btn btn-primary" id="new-app-btn">+ Log Application</button>
-                <a class="btn btn-secondary" href="/api/export/csv?kind=applications">Export Tracker CSV</a>
-                <button type="button" class="btn btn-secondary" id="backup-json-btn">Backup (.json)</button>
-                <button type="button" class="btn btn-secondary" id="restore-json-btn">Restore (.json)</button>
+                <button type="button" class="btn btn-primary btn-sm" id="new-app-btn">+ Log Application</button>
+                <a class="btn btn-secondary btn-sm" href="/api/export/csv?kind=applications">Export CSV</a>
+                <button type="button" class="btn btn-secondary btn-sm" id="backup-json-btn">Backup (.json)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="restore-json-btn">Restore (.json)</button>
                 <input type="file" id="restore-json-input" accept=".json,application/json" hidden>
               </div>
             </div>
@@ -312,25 +540,97 @@
               </table>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </main>
+        </section>
 
-  <footer class="site-footer">
-    <p>Local Tamil Nadu Job &amp; Company Finder — Data stored locally in <code>d:\Sindhu\tn-job-finder\data</code>.</p>
-  </footer>
+        <!-- VIEW 7: Interview Prep & Follow-Up Alerts -->
+        <section id="view-prep" class="view-section" aria-labelledby="prep-view-heading" hidden>
+          <div class="surface-card">
+            <div>
+              <h2 id="prep-view-heading" class="section-title">Follow-Up Reminders &amp; B.Pharm Interview Prep</h2>
+              <p class="section-sub">Stay on top of pending applications and practice Medical Coding, Pharmacovigilance, QA/QC, and Hospital questions.</p>
+            </div>
+
+            <section aria-labelledby="followups-heading">
+              <h3 id="followups-heading" class="sub-heading">Follow-Up Alerts</h3>
+              <div id="followups-list" class="card-stack"></div>
+            </section>
+
+            <section aria-labelledby="prep-bank-heading">
+              <div class="toolbar-row">
+                <h3 id="prep-bank-heading" class="sub-heading">Practice Questions &amp; Model Answers</h3>
+                <select id="prep-domain-select" aria-label="Filter interview topic">
+                  <option value="all">All B.Pharm &amp; Healthcare Topics</option>
+                  <option value="medical-coding">Medical Coding (ICD-10 / CPT / HCPCS)</option>
+                  <option value="pharma-clinical">Pharmacovigilance, ICSR &amp; MedDRA</option>
+                  <option value="qa-qc-pharma">Pharma QA / QC, ALCOA+ &amp; GMP</option>
+                  <option value="hospitals-diagnostics">Hospital Pharmacist &amp; MRD</option>
+                  <option value="hr-fresher">HR Fresher Pitch</option>
+                </select>
+              </div>
+              <div id="prep-questions-list" class="prep-accordion-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Sticky Mobile Bottom Tab Bar (< 980px viewports) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile quick tabs">
+    <button type="button" class="bottom-tab-btn" data-view="jobs" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <span>Jobs</span>
+    </button>
+    <button type="button" class="bottom-tab-btn" data-view="copilot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5L12 3z"/></svg>
+      <span>AI Coach</span>
+    </button>
+    <button type="button" class="bottom-tab-btn" data-view="directory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+      <span>Directory</span>
+    </button>
+    <button type="button" class="bottom-tab-btn" data-view="analyzer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Fit Kit</span>
+    </button>
+    <button type="button" class="bottom-tab-btn" data-view="tracker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+      <span>Tracker</span>
+    </button>
+  </nav>
 
   <!-- Single polite live announcer -->
   <div id="live-status" role="status" aria-live="polite" class="visually-hidden"></div>
   <div id="toast-banner" class="toast-banner" hidden></div>
 
-  <!-- Dialog 1: Tailored Cover Letter & HR Message Helper -->
+  <!-- Dialog: Company Exact Job Postings -->
+  <dialog id="company-jobs-dialog" closedby="any" aria-labelledby="company-jobs-title">
+    <div class="dialog-header">
+      <h1 id="company-jobs-title">Exact Open Postings</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost btn-sm">Close</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <p class="muted-text" id="company-jobs-sub"></p>
+      <div id="company-jobs-loading" class="loading-box" hidden>
+        <progress aria-label="Loading company job postings"></progress>
+        <span>Checking official ATS &amp; live job boards…</span>
+      </div>
+      <div id="company-jobs-list" class="card-stack"></div>
+      <div>
+        <h2 class="sub-heading">Deep-Filtered Direct Links</h2>
+        <div id="company-deep-links" class="portal-links"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Tailored Cover Letter & HR Message Helper -->
   <dialog id="cover-dialog" closedby="any" aria-labelledby="cover-dialog-title">
     <div class="dialog-header">
       <h1 id="cover-dialog-title">Tailored Cover Letter &amp; HR Intro</h1>
       <form method="dialog">
-        <button type="submit" class="btn btn-ghost" aria-label="Close cover letter helper">Close</button>
+        <button type="submit" class="btn btn-ghost btn-sm">Close</button>
       </form>
     </div>
 
@@ -354,21 +654,22 @@
           <label for="cover-domain">Domain Focus</label>
           <select id="cover-domain" name="domain">
             <option value="medical-coding">Medical Coding &amp; RCM</option>
-            <option value="pharma-clinical">Pharma / Clinical Research / PV</option>
+            <option value="pharma-clinical">Pharma / QA-QC / Clinical Research / PV</option>
             <option value="hospitals-diagnostics">Hospitals &amp; Diagnostics</option>
           </select>
         </div>
       </div>
 
       <div class="dialog-inline-actions">
-        <button type="submit" class="btn btn-primary">Regenerate Draft</button>
-        <button type="button" class="btn btn-secondary" id="cover-track-btn">Save to Tracker</button>
+        <button type="submit" class="btn btn-primary btn-sm">Regenerate Draft</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="cover-docx-btn">Download .docx</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="cover-track-btn">Save to Tracker</button>
       </div>
 
       <div class="field">
         <div class="label-row">
           <label for="cover-subject">Email Subject</label>
-          <button type="button" class="btn-link" data-copy-target="cover-subject">Copy Subject</button>
+          <button type="button" class="btn-link" data-copy-target="cover-subject">Copy</button>
         </div>
         <input type="text" id="cover-subject" readonly>
       </div>
@@ -376,27 +677,27 @@
       <div class="field">
         <div class="label-row">
           <label for="cover-body">Cover Letter / Application Email</label>
-          <button type="button" class="btn-link" data-copy-target="cover-body">Copy Email Body</button>
+          <button type="button" class="btn-link" data-copy-target="cover-body">Copy</button>
         </div>
-        <textarea id="cover-body" rows="9"></textarea>
+        <textarea id="cover-body" rows="8"></textarea>
       </div>
 
       <div class="field">
         <div class="label-row">
           <label for="cover-short">Short HR / LinkedIn / WhatsApp Message</label>
-          <button type="button" class="btn-link" data-copy-target="cover-short">Copy Short Note</button>
+          <button type="button" class="btn-link" data-copy-target="cover-short">Copy</button>
         </div>
         <textarea id="cover-short" rows="3"></textarea>
       </div>
     </form>
   </dialog>
 
-  <!-- Dialog 2: Add Custom Company -->
+  <!-- Dialog: Add Custom Company -->
   <dialog id="company-dialog" closedby="any" aria-labelledby="company-dialog-title">
     <div class="dialog-header">
       <h1 id="company-dialog-title">Add Tamil Nadu Company</h1>
       <form method="dialog">
-        <button type="submit" class="btn btn-ghost" aria-label="Close add company dialog">Close</button>
+        <button type="submit" class="btn btn-ghost btn-sm">Close</button>
       </form>
     </div>
 
@@ -412,20 +713,20 @@
           <label for="comp-domain">Domain</label>
           <select id="comp-domain" name="domain">
             <option value="medical-coding">Medical Coding &amp; RCM</option>
-            <option value="pharma-clinical">Pharma / Clinical Research / PV</option>
+            <option value="pharma-clinical">Pharma / QA-QC / Clinical Research / PV</option>
             <option value="hospitals-diagnostics">Hospitals &amp; Diagnostics</option>
             <option value="it-bpm-healthcare">IT / Healthcare BPM</option>
           </select>
         </div>
         <div class="field">
-          <label for="comp-cities">Tamil Nadu City / Cities (comma-separated)</label>
+          <label for="comp-cities">Tamil Nadu City / Cities</label>
           <input type="text" id="comp-cities" name="cities" list="tn-places-list" value="Salem" required>
         </div>
       </div>
 
       <div class="dialog-grid-2">
         <div class="field">
-          <label for="comp-careers">Careers / Apply URL</label>
+          <label for="comp-careers">Exact Careers / Apply URL</label>
           <input type="url" id="comp-careers" name="careers_url" placeholder="https://..." autocorrect="off" autocapitalize="none" spellcheck="false">
         </div>
         <div class="field">
@@ -455,12 +756,12 @@
     </form>
   </dialog>
 
-  <!-- Dialog 3: Log / Edit Application -->
+  <!-- Dialog: Log / Edit Application -->
   <dialog id="app-dialog" closedby="any" aria-labelledby="app-dialog-title">
     <div class="dialog-header">
       <h1 id="app-dialog-title">Log Job Application</h1>
       <form method="dialog">
-        <button type="submit" class="btn btn-ghost" aria-label="Close application dialog">Close</button>
+        <button type="submit" class="btn btn-ghost btn-sm">Close</button>
       </form>
     </div>
 
@@ -507,13 +808,13 @@
       </div>
 
       <div class="field">
-        <label for="app-url">Apply / Career URL</label>
+        <label for="app-url">Exact Posting / Apply URL</label>
         <input type="url" id="app-url" name="apply_url" placeholder="https://..." autocorrect="off" autocapitalize="none" spellcheck="false">
       </div>
 
       <div class="field">
         <label for="app-contact">HR Name / Email / Phone</label>
-        <input type="text" id="app-contact" name="contact_info" placeholder="e.g. Rajesh D (Ref) / hr@company.com">
+        <input type="text" id="app-contact" name="contact_info" placeholder="e.g. HR Recruiter / hr@company.com">
       </div>
 
       <div class="field">
@@ -527,12 +828,12 @@
     </form>
   </dialog>
 
-  <!-- Dialog 4: Candidate Resume Profile & Upload -->
+  <!-- Dialog: Candidate Profile & Resume Upload -->
   <dialog id="resume-dialog" closedby="any" aria-labelledby="resume-dialog-title">
     <div class="dialog-header">
       <h1 id="resume-dialog-title">Candidate Profile &amp; Resume</h1>
       <form method="dialog">
-        <button type="submit" class="btn btn-ghost" aria-label="Close resume profile dialog">Close</button>
+        <button type="submit" class="btn btn-ghost btn-sm">Close</button>
       </form>
     </div>
 
@@ -541,44 +842,81 @@
 
       <form id="resume-upload-form" class="upload-box">
         <div class="field">
-          <label for="resume-file-input">Upload Updated or Different Resume (.pdf, .docx, .txt)</label>
+          <label for="resume-file-input">Upload Updated Resume (.pdf, .docx, .txt)</label>
           <input type="file" id="resume-file-input" name="file" accept=".pdf,.docx,.txt" required>
         </div>
         <div class="dialog-inline-actions">
-          <button type="submit" class="btn btn-primary">Parse &amp; Re-Score Companies</button>
-          <button type="button" class="btn btn-secondary" id="reset-resume-btn">
-            Reset to Nanjundeshwari_G_Resume.pdf
-          </button>
+          <button type="submit" class="btn btn-primary btn-sm">Parse &amp; Re-Score All Jobs</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="reset-resume-btn">Reset to Default</button>
         </div>
       </form>
     </div>
   </dialog>
 
-  <!-- Dialog 5: Display Settings (Color Scheme Override) -->
-  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+  <!-- Dialog: Theme Studio -->
+  <dialog id="theme-dialog" closedby="any" aria-labelledby="theme-dialog-title">
     <div class="dialog-header">
-      <h1 id="settings-dialog-title">Display Settings</h1>
+      <h1 id="theme-dialog-title">Theme Studio</h1>
       <form method="dialog">
-        <button type="submit" class="btn btn-ghost" aria-label="Close settings dialog">Close</button>
+        <button type="submit" class="btn btn-ghost btn-sm">Close</button>
       </form>
     </div>
 
     <div class="dialog-body">
       <fieldset class="theme-fieldset">
-        <legend>Color Theme</legend>
-        <label class="radio-row">
-          <input type="radio" name="theme-mode" value="system">
-          <span id="theme-system-label">System default</span>
-        </label>
-        <label class="radio-row">
-          <input type="radio" name="theme-mode" value="light">
-          <span>Light</span>
-        </label>
-        <label class="radio-row">
-          <input type="radio" name="theme-mode" value="dark">
-          <span>Dark</span>
-        </label>
+        <legend>Appearance Mode</legend>
+        <div class="mode-pills">
+          <label class="radio-row">
+            <input type="radio" name="theme-mode" value="system">
+            <span id="theme-system-label">System default</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="theme-mode" value="light">
+            <span>Light</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="theme-mode" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
       </fieldset>
+
+      <fieldset class="theme-fieldset">
+        <legend>Accent Color Palette</legend>
+        <div class="swatch-grid" role="group" aria-label="Preset accent colors">
+          <button type="button" class="swatch-btn" data-accent="#0d5c63" style="--swatch:#0d5c63">Medical Teal</button>
+          <button type="button" class="swatch-btn" data-accent="#047857" style="--swatch:#047857">Pharma Emerald</button>
+          <button type="button" class="swatch-btn" data-accent="#4338ca" style="--swatch:#4338ca">Royal Indigo</button>
+          <button type="button" class="swatch-btn" data-accent="#6d28d9" style="--swatch:#6d28d9">Clinical Violet</button>
+          <button type="button" class="swatch-btn" data-accent="#0369a1" style="--swatch:#0369a1">Ocean Blue</button>
+          <button type="button" class="swatch-btn" data-accent="#be123c" style="--swatch:#be123c">Bio Rose</button>
+          <button type="button" class="swatch-btn" data-accent="#b45309" style="--swatch:#b45309">Amber Warmth</button>
+          <button type="button" class="swatch-btn" data-accent="#334155" style="--swatch:#334155">Slate Pro</button>
+        </div>
+        <div class="custom-color-row">
+          <label for="custom-accent-picker">Custom Brand Color:</label>
+          <input type="color" id="custom-accent-picker" value="#0d5c63">
+          <button type="button" class="btn btn-ghost btn-sm" id="reset-theme-btn">Reset Theme</button>
+        </div>
+      </fieldset>
+
+      <div class="dialog-grid-2">
+        <div class="field">
+          <label for="density-select">Layout Density</label>
+          <select id="density-select">
+            <option value="comfortable">Comfortable</option>
+            <option value="compact">Compact</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="radius-select">Corner Style</label>
+          <select id="radius-select">
+            <option value="rounded">Modern Rounded</option>
+            <option value="sharp">Sharp Pro</option>
+            <option value="pill">Soft Pill</option>
+          </select>
+        </div>
+      </div>
     </div>
   </dialog>
 

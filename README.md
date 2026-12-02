@@ -1,12 +1,24 @@
-# Tamil Nadu Job & Company Finder
+# TN Career Assistant — Tamil Nadu Job & Company Finder
 
-FastAPI web dashboard in `d:\Sindhu\tn-job-finder` to discover Tamil Nadu employers and healthcare/medical coding openings matched to a resume, with a built-in Application Tracker, Cover Letter Helper, and Excel/CSV exports.
+FastAPI webapp in `d:\Sindhu\tn-job-finder` (deployed at `https://tn-job-finder.onrender.com/`) to discover **exact open job requisitions**, verified Tamil Nadu employers, AI career coaching, tailored `.docx` cover letters, and interview prep matched to a candidate resume.
 
-## Features
-- **Resume Parser & Match Scoring**: Automatically reads `D:\NEW Downloads\Nanjundeshwari_G_Resume.pdf` locally, or lets you upload any `.pdf`, `.docx`, or `.txt` resume in the **Resume Profile** dialog (cached privately in your browser's `localStorage` and synced across cloud restarts).
-- **Verified Tamil Nadu Directory**: 55 curated employers across Medical Coding & RCM, Pharma / Clinical Research / Pharmacovigilance, Hospitals & Diagnostics, and Healthcare BPM across major Tamil Nadu hubs, all 38 districts, and nearby-hub expansion (e.g., `Mettur` -> `Salem`, `Erode`, `Namakkal`, `Coimbatore`).
-- **Live Web & Map Discovery**: Zero-API-key discovery via DuckDuckGo (with Wikidata & Wikipedia open fallbacks) and OpenStreetMap Nominatim for any Tamil Nadu city or town, plus one-click launchers for Naukri, Indeed India, LinkedIn, Foundit, and Tamil Nadu Private Jobs Portal.
-- **Persistent Application Tracker**: Track companies across `To Apply`, `Applied`, `Follow-up`, `Interview`, `Offer`, and `Archived`. Saved automatically in **browser `localStorage` + server sync**, with 1-click **Backup (.json)** / **Restore (.json)** and `.csv` / `.xlsx` exports.
+## What's Inside (Phase 1, Phase 2 & Webapp UI)
+
+### 1. Exact Open Job Postings & Live ATS Feeds (`app/jobs_fetcher.py`)
+- **Live Direct Postings (`/api/jobs`, `/api/companies/{id}/jobs`)**: Queries public ATS endpoints (Workday CXS, Oracle Cloud HCM, SmartRecruiters, Vee Healthtek live board) plus DuckDuckGo exact job-requisition fallback so **Apply Exact Job** and **Exact Jobs** open real postings instead of generic company homepages.
+- **Deep-Filtered Portal Links & HR Lookup**: Every employer includes city/role-filtered direct links for Careers search, Naukri, LinkedIn TN jobs, Walk-In Drives, and HR / Recruiter lookup.
+- **Daily Job Snapshot Refresh**: Runs automatically every day at 08:00 AM IST via [.github/workflows/daily-jobs.yml](.github/workflows/daily-jobs.yml) and commits updates to `app/open_jobs_snapshot.json`.
+
+### 2. Job Fit Analyzer, Follow-Up Alerts & Interview Prep (`app/assistant.py`)
+- **Job Fit & Gap Analyzer (`/api/assistant/analyze`)**: Paste any job description (or click **Analyze Fit** on any open job) to score skill overlap, identify preferred gaps (e.g., CPC / MedDRA / Pharmacovigilance), generate tailored resume bullets, and download a formatted **`.docx` Cover Letter** (`/api/export/cover-docx`).
+- **Follow-Up Reminders & Prep Bank (`/api/assistant/prep`)**: Flags applications sitting in `Applied` for 5+ days and provides interactive Q&A accordions for ICD-10/CPT/HCPCS, Pharmacovigilance, and Hospital MRD interviews.
+
+### 3. AI Career Copilot (`/api/assistant/chat`)
+- Interactive assistant modal with quick-start TN prompts and an optional **Gemini AI Key** field (or `GEMINI_API_KEY` environment variable on Render) using the Gemini Interactions REST API, with automatic smart offline guidance when no key is set.
+
+### 4. Modern Webapp Shell & Theme Studio
+- Responsive **Desktop Sidebar + Mobile `<dialog>` Navigation Drawer**, **Light / Dark / System** appearance toggle, **6 Accent Presets + Custom Color Picker** with automatic text contrast adaptation, **Layout Density** (`Comfortable` / `Compact`), and **Corner Style** (`Rounded` / `Sharp Pro` / `Soft Pill`).
+- **Cloud-Synced Application Tracker**: Auto-saves to browser `localStorage`, syncs via `/api/tracker/sync`, exports 4-sheet `.xlsx` (including Open Job Postings), `.csv`, and portable `.json` backups.
 
 ---
 
@@ -19,37 +31,19 @@ cd d:\Sindhu\tn-job-finder
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). To manually refresh the daily job snapshot locally:
+
+```powershell
+python scripts/refresh_open_jobs.py
+```
 
 ---
 
-## Free Cloud Hosting via GitHub + Render (No Credit Card)
+## Environment & API Key Configuration
 
-This repository includes `render.yaml`, `Dockerfile`, `.gitignore` (excludes `data/` and personal resumes), and `/health`.
-
-1. **Create a Private GitHub repository** (recommended) and push `d:\Sindhu\tn-job-finder`:
-   ```powershell
-   cd d:\Sindhu\tn-job-finder
-   git init
-   git add .
-   git commit -m "Initial TN Job Finder app"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/<your-repo>.git
-   git push -u origin main
-   ```
-2. **Deploy on Render (Free Plan):**
-   - Sign in to [Render](https://render.com) with your GitHub account.
-   - Click **New +** -> **Blueprint** (auto-reads `render.yaml`) **or Web Service** -> select your GitHub repo.
-   - If using **Web Service**, verify:
-     - **Runtime:** `Python 3`
-     - **Build Command:** `pip install -r requirements.txt`
-     - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-     - **Health Check Path:** `/health`
-     - **Instance Type:** `Free`
-3. **Upload Resume Once & Use Tracker:**
-   - Open your Render URL, click **Resume Profile**, and upload `Nanjundeshwari_G_Resume.pdf`.
-   - Your parsed resume, custom companies, and **Application Tracker** are stored in your browser (`localStorage`) and automatically re-sync with the Render backend whenever Render wakes from sleep.
-   - Use **Backup (.json)** in the Application Tracker anytime to save or move your tracker between devices.
+- **Local Development (`d:\Sindhu\tn-job-finder\.env`):** Put `GEMINI_API_KEY=<your-key>` inside `.env` (already listed in `.gitignore`, loaded automatically by `app/main.py` at startup). Never commit `.env` or API keys to Git.
+- **Render Hosting (`GEMINI_API_KEY`):** Declared in `render.yaml` (`sync: false`). Add `GEMINI_API_KEY` inside Render Dashboard -> **Environment** -> **Environment Variables**. If omitted, the app automatically uses its built-in offline B.Pharm & Medical Coding career assistant, and users can also enter a session key cleanly inside the **B.Pharm AI Copilot** panel.
+- Personal candidate resumes (`.pdf`, `.docx`, `data/`) are excluded from Git via `.gitignore` so no personal phone/email/address is committed.
 
 ---
 
@@ -57,14 +51,7 @@ This repository includes `render.yaml`, `Dockerfile`, `.gitignore` (excludes `da
 
 Every push to `main` automatically runs through:
 1. **GitHub Actions CI** ([.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml)): Checks `static/app.js` syntax, compiles Python modules, and runs `pytest -v`.
-2. **Render Auto-Deploy (`autoDeployTrigger: checksPass`):** Configured in [render.yaml](render.yaml) so Render automatically deploys `https://tn-job-finder.onrender.com/` as soon as the GitHub Actions check passes (and skips deploying if tests fail).
-
-To deploy any future update:
-```powershell
-git add .
-git commit -m "Describe your update"
-git push origin main
-```
+2. **Render Auto-Deploy (`autoDeployTrigger: checksPass`):** Configured in [render.yaml](render.yaml) so Render deploys automatically when CI passes.
 
 ---
 

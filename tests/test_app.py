@@ -229,4 +229,223 @@ def test_health_tracker_sync_and_pii_free_cloud_fallback(tmp_path: Path, monkeyp
     wb = load_workbook(io.BytesIO(xlsx_res.content))
     ws_tracker = wb["Application Tracker"]
     assert ws_tracker.cell(row=2, column=1).value == "Omega Healthcare"
+    assert "Open Job Postings" in wb.sheetnames
+
+
+def test_open_jobs_and_company_exact_jobs(tmp_path: Path, monkeypatch):
+    import app.jobs_fetcher as jobs_fetcher
+    import app.main as main_mod
+
+    sample_jobs = [
+        {
+            "id": "job-test-salem",
+            "company_id": "vee-healthtek",
+            "company_name": "Vee Healthtek",
+            "domain": "medical-coding",
+            "title": "Medical Coding Trainee Walk-In (B.Pharm Fresher)",
+            "city": "Salem",
+            "location": "Salem, Tamil Nadu",
+            "posted_date": "Today",
+            "apply_url": "https://www.veehealthtek.com/careers/salem-trainee",
+            "source_ats": "Vee Healthtek Career Board",
+            "summary": "Fresher walk-in drive for B.Pharm graduates trained in ICD-10, CPT, and HCPCS.",
+        },
+        {
+            "id": "job-test-chennai",
+            "company_id": "omega-healthcare",
+            "company_name": "Omega Healthcare",
+            "domain": "medical-coding",
+            "title": "Junior Medical Coder - CPC Certified",
+            "city": "Chennai",
+            "location": "Chennai, Tamil Nadu",
+            "posted_date": "2 days ago",
+            "apply_url": "https://omega.example.com/job/123",
+            "source_ats": "Oracle Cloud HCM",
+            "summary": "Seeking certified CPC coders for inpatient coding.",
+        },
+    ]
+
+    monkeypatch.setattr(main_mod, "collect_live_open_jobs", lambda city="", query="", include_web=False: sample_jobs)
+    monkeypatch.setattr(jobs_fetcher, "_fetch_vee_openings", lambda company, client=None: [sample_jobs[0]])
+
+    app = create_app(data_dir=tmp_path)
+    client = TestClient(app)
+
+    # Refresh triggers live collector mock & persists to open_jobs_cache.json
+    res = client.get("/api/jobs", params={"city": "Salem", "fresher_only": "true", "walkin_only": "true", "refresh": "true"})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["count"] == 1
+    assert data["jobs"][0]["company_name"] == "Vee Healthtek"
+    assert data["jobs"][0]["fresher_fit"] == "Fresher Eligible"
+    assert data["jobs"][0]["is_walkin"] is True
+
+    # Per-company exact jobs modal endpoint
+    comp_res = client.get("/api/companies/vee-healthtek/jobs", params={"city": "Salem"})
+    assert comp_res.status_code == 200
+    comp_data = comp_res.json()
+    assert "Vee Healthtek" in comp_data["company_name"]
+    assert comp_data["count"] == 1
+    assert comp_data["jobs"][0]["apply_url"] == "https://www.veehealthtek.com/careers/salem-trainee"
+    assert len(comp_data["deep_links"]) >= 3
+
+    missing_res = client.get("/api/companies/does-not-exist/jobs")
+    assert missing_res.status_code == 404
+
+
+def test_assistant_fit_prep_copilot_and_cover_docx(tmp_path: Path, monkeypatch):
+    from docx import Document
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    app = create_app(data_dir=tmp_path)
+    client = TestClient(app)
+
+    # 1. Job Fit Analyzer
+    fit_res = client.post(
+        "/api/assistant/analyze",
+        json={
+            "title": "Medical Coding Trainee",
+            "company_name": "Vee Healthtek",
+            "city": "Salem",
+            "jd_text": "Hiring B.Pharm fresher graduates trained in ICD-10, CPT, HCPCS, medical terminology. AAPC CPC preferred.",
+        },
+    )
+    assert fit_res.status_code == 200
+    fit = fit_res.json()
+    assert fit["fit_score"] >= 70
+    assert "ICD-10-CM / ICD-10" in fit["matched_skills"]
+    assert any("CPC" in s for s in fit["missing_or_preferred"])
+    assert len(fit["tailored_bullets"]) >= 2
+
+    # 2. Create stale Applied entry -> Follow-up Alert + Prep Bank
+    client.post(
+        "/api/applications",
+        json={
+            "company_name": "Sagility",
+            "city": "Coimbatore",
+            "role": "Medical Coding Trainee",
+            "status": "Applied",
+            "applied_date": "2026-01-01",
+        },
+    )
+    prep_res = client.get("/api/assistant/prep", params={"domain": "medical-coding"})
+    assert prep_res.status_code == 200
+    prep = prep_res.json()
+    assert len(prep["followup_alerts"]) == 1
+    assert prep["followup_alerts"][0]["company_name"] == "Sagility"
+    assert "medical-coding" in prep["interview_bank"]
+    assert "hr-fresher" in prep["interview_bank"]
+
+    # 3. AI Copilot built-in offline assistant
+    chat_res = client.post(
+        "/api/assistant/chat",
+        json={"message": "Check my follow-ups and pending applications", "city": "Salem", "domain": "medical-coding"},
+    )
+    assert chat_res.status_code == 200
+    chat_data = chat_res.json()
+    assert chat_data["mode"] == "built-in-assistant"
+    assert "Sagility" in chat_data["reply"]
+
+    # 4. Tailored Cover Letter .docx download
+    docx_res = client.post(
+        "/api/export/cover-docx",
+        json={
+            "company_name": "Vee Healthtek",
+            "city": "Salem",
+            "role": "Medical Coding Trainee",
+            "domain": "medical-coding",
+            "tailored_objective": fit["tailored_objective"],
+            "tailored_bullets": fit["tailored_bullets"],
+        },
+    )
+    assert docx_res.status_code == 200
+    assert "wordprocessingml" in docx_res.headers["content-type"]
+    parsed_doc = Document(io.BytesIO(docx_res.content))
+    full_text = "\n".join(p.text for p in parsed_doc.paragraphs)
+    assert "Vee Healthtek" in full_text
+    assert "Salem" in full_text
+
+
+def test_bpharm_copilot_tracks_status_and_gemini_interactions(tmp_path: Path, monkeypatch):
+    import httpx
+    import app.assistant as assistant_mod
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    app = create_app(data_dir=tmp_path)
+    client = TestClient(app)
+
+    # 1. Status endpoint without key
+    st_res = client.get("/api/assistant/status")
+    assert st_res.status_code == 200
+    st = st_res.json()
+    assert st["gemini_configured"] is False
+    assert "pharmacovigilance" in st["tracks"]
+    assert "qa-qc-pharma" in st["tracks"]
+
+    # 2. Specialized B.Pharm offline tracks (PV + QA/QC + Hospital)
+    pv_res = client.post(
+        "/api/assistant/chat",
+        json={"message": "Explain ICSR and MedDRA roles in TN", "focus_area": "pharmacovigilance"},
+    )
+    assert pv_res.status_code == 200
+    assert "ICSR" in pv_res.json()["reply"]
+    assert "MedDRA" in pv_res.json()["reply"]
+
+    qa_res = client.post(
+        "/api/assistant/chat",
+        json={"message": "Prepare me for QA QC interview", "focus_area": "qa-qc-pharma"},
+    )
+    assert qa_res.status_code == 200
+    assert "ALCOA+" in qa_res.json()["reply"]
+    assert "OOS" in qa_res.json()["reply"]
+
+    # 3. Gemini Interactions API mock with auth-key header
+    class _FakeResponse:
+        status_code = 200
+
+        def json(self):
+            return {
+                "status": "completed",
+                "steps": [
+                    {
+                        "type": "model_output",
+                        "content": [{"type": "text", "text": "B.Pharm roles in Chennai include PV Associate at IQVIA."}],
+                    }
+                ],
+            }
+
+    class _FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+        def post(self, url, headers=None, json=None):
+            assert "/v1beta/interactions" in url
+            assert headers.get("x-goog-api-key") == "AQ.fake-unit-test-key"
+            assert headers.get("Api-Revision") == assistant_mod.API_REVISION
+            assert "B.Pharm" in (json.get("system_instruction") or "")
+            return _FakeResponse()
+
+    monkeypatch.setattr(httpx, "Client", _FakeClient)
+    gem_res = client.post(
+        "/api/assistant/chat",
+        headers={"X-Gemini-Api-Key": "AQ.fake-unit-test-key"},
+        json={
+            "message": "Top PV companies in Chennai?",
+            "city": "Chennai",
+            "focus_area": "pharmacovigilance",
+            "history": [{"role": "user", "text": "Hi"}],
+        },
+    )
+    assert gem_res.status_code == 200
+    gem_data = gem_res.json()
+    assert gem_data["mode"].startswith("gemini:")
+    assert "IQVIA" in gem_data["reply"]
+
+
 
