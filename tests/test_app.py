@@ -153,7 +153,8 @@ def test_custom_company_tracker_cover_and_exports(tmp_path: Path):
 
     reset_res = client.post("/api/profile/reset")
     assert reset_res.status_code == 200
-    assert "Nanjundeshwari" in reset_res.json()["name"]
+    expected_name = "Nanjundeshwari" if DEFAULT_RESUME_PATH.exists() else "Candidate Profile"
+    assert expected_name in reset_res.json()["name"]
 
     del_app = client.delete(f"/api/applications/{app_id}")
     assert del_app.status_code == 200
