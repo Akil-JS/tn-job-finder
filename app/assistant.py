@@ -658,6 +658,7 @@ def ask_copilot(
             "Api-Revision": API_REVISION,
         }
 
+        error_notes: list[str] = []
         try:
             with httpx.Client(timeout=15.0) as client:
                 for model_name in dict.fromkeys(m for m in model_candidates if m):
@@ -676,21 +677,58 @@ def ask_copilot(
                             reply_text = _extract_interaction_text(resp.json())
                             if reply_text:
                                 return {"reply": reply_text, "mode": f"gemini:{model_name}"}
-                            last_error = f"{model_name}: empty response"
+                            error_notes.append(f"{model_name}: empty response")
                         else:
-                            err_code = ""
+                            err_detail = ""
                             try:
-                                err_obj = resp.json().get("error") or {}
-                                err_code = str(err_obj.get("code") or err_obj.get("message") or "")[:90]
+                                parsed = resp.json()
+                                if isinstance(parsed, list) and parsed:
+                                    parsed = parsed[0]
+                                err_obj = (parsed.get("error") or {}) if isinstance(parsed, dict) else {}
+                                err_msg = str(err_obj.get("message") or "").strip()
+                                err_code = str(err_obj.get("code") or "").strip()
+                                err_detail = err_msg or err_code
                             except Exception:
                                 pass
-                            last_error = f"{model_name}: HTTP {resp.status_code}" + (f" ({err_code})" if err_code else "")
-                        if resp.status_code in (401, 403):
-                            break
+                            error_notes.append(
+                                f"{model_name}: HTTP {resp.status_code}" + (f" ({err_detail[:120]})" if err_detail else "")
+                            )
+                            # If key itself failed or location blocked, test generateContent fallback once below
+                            if resp.status_code in (400, 401, 403):
+                                break
                     except Exception as inner_exc:
-                        last_error = f"{model_name}: {type(inner_exc).__name__}"
+                        error_notes.append(f"{model_name}: {type(inner_exc).__name__}")
+
+                # Fallback check against standard generateContent endpoint cleanly
+                gc_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
+                try:
+                    gc_resp = client.post(
+                        gc_url,
+                        headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+                        json={
+                            "systemInstruction": {"parts": [{"text": system_instruction}]},
+                            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                        },
+                    )
+                    if gc_resp.status_code == 200:
+                        cands = gc_resp.json().get("candidates") or []
+                        parts = ((cands[0].get("content") or {}).get("parts") or []) if cands else []
+                        gc_text = "\n".join(str(p.get("text") or "") for p in parts if p.get("text")).strip()
+                        if gc_text:
+                            return {"reply": gc_text, "mode": "gemini:gemini-3.5-flash-lite"}
+                    else:
+                        gc_err = ""
+                        try:
+                            g_obj = (gc_resp.json().get("error") or {}) if isinstance(gc_resp.json(), dict) else {}
+                            gc_err = str(g_obj.get("message") or g_obj.get("status") or "")[:120]
+                        except Exception:
+                            pass
+                        error_notes.append(f"generateContent: HTTP {gc_resp.status_code}" + (f" ({gc_err})" if gc_err else ""))
+                except Exception as gc_exc:
+                    error_notes.append(f"generateContent: {type(gc_exc).__name__}")
         except Exception as outer_exc:
-            last_error = type(outer_exc).__name__
+            error_notes.append(type(outer_exc).__name__)
+        last_error = " | ".join(error_notes[:2])
 
     res: dict[str, str] = {
         "reply": _offline_copilot_reply(

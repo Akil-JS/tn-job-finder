@@ -1549,15 +1549,18 @@ function renderSafeFormattedLines(container, text) {
       return;
     }
     const isBullet = trimmed.startsWith("- ") || trimmed.startsWith("* ");
-    const isOrdered = /^\d+\.\s/.test(trimmed);
-    if (isBullet || isOrdered) {
-      const targetTag = isOrdered ? "ol" : "ul";
+    const ordMatch = trimmed.match(/^(\d+)\.\s+/);
+    if (isBullet || ordMatch) {
+      const targetTag = ordMatch ? "ol" : "ul";
       if (!currentList || currentListTag !== targetTag) {
         currentList = document.createElement(targetTag);
         currentListTag = targetTag;
         container.appendChild(currentList);
       }
       const li = document.createElement("li");
+      if (ordMatch) {
+        li.value = Number(ordMatch[1]);
+      }
       const cleanItem = trimmed.replace(/^([-*]|\d+\.)\s+/, "");
       appendFormattedText(li, cleanItem);
       currentList.appendChild(li);
