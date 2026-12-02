@@ -473,7 +473,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             snapshot = default_snap
 
         if refresh or not snapshot.get("jobs"):
-            live_jobs = collect_live_open_jobs(city=city, query=q, include_web=refresh)
+            # Collect across all Tamil Nadu sources so filtering never wipes other hubs/domains from cache
+            live_jobs = collect_live_open_jobs(city="", query="", include_web=False)
             if live_jobs:
                 snapshot = save_open_jobs_snapshot(live_jobs, live_cache_path)
 
@@ -495,7 +496,9 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 continue
             job_city = (raw_job.get("city") or "").lower()
             job_loc = (raw_job.get("location") or "").lower()
-            if nearby_set and not any(c in job_city or c in job_loc for c in nearby_set):
+            is_local = (not nearby_set) or any(c in job_city or c in job_loc for c in nearby_set)
+            is_remote = "remote" in job_city or "remote" in job_loc or "work from home" in job_loc
+            if not is_local and not (include_nearby and is_remote):
                 continue
             if q_clean:
                 blob = f"{raw_job.get('title', '')} {raw_job.get('company_name', '')} {raw_job.get('location', '')} {raw_job.get('summary', '')}".lower()
@@ -506,9 +509,10 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 continue
             if walkin_only and not scored_job.get("is_walkin"):
                 continue
+            scored_job["_local_priority"] = 1 if is_local else 0
             scored.append(scored_job)
 
-        scored.sort(key=lambda j: j.get("match_score", 0), reverse=True)
+        scored.sort(key=lambda j: (j.pop("_local_priority", 0), j.get("match_score", 0)), reverse=True)
         return {
             "updated_at": snapshot.get("updated_at", ""),
             "count": len(scored),

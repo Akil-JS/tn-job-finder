@@ -504,5 +504,70 @@ def test_offline_copilot_greeting_salary_10_questions_and_job_filter(tmp_path: P
     assert "10. **Q" in q_text
 
 
+def test_ecare_internshala_parsers_medical_coding_filter_and_ui_cleanups(tmp_path: Path):
+    import httpx
+    import app.jobs_fetcher as jobs_fetcher
+
+    ecare_html = """
+    <html><body>
+      <a class="awsm-job-item" href="https://www.ecareindia.com/careers/?awsm_job_openings=trainee-rcm">
+        Trainee – RCM (Non-Voice Process) Billing Operations Chennai More Details
+      </a>
+      <a class="awsm-job-item" href="https://www.ecareindia.com/careers/?awsm_job_openings=telecallers">
+        Executive – Business Development (Tele callers) Support Chennai More Details
+      </a>
+    </body></html>
+    """
+    insh_html = """
+    <html><body>
+      <div class="individual_internship">
+        <a class="job-title-href" href="/job/detail/medical-coding-job-in-chennai-123">Medical Coding Executive</a>
+        <p class="company-name">Acme Coding Labs</p>
+        <div class="locations">Chennai</div>
+      </div>
+      <div class="individual_internship">
+        <a class="job-title-href" href="/job/detail/coding-and-robotics-educator-in-haryana-456">Coding And Robotics Educator</a>
+        <p class="company-name">School Corp</p>
+        <div class="locations">Gurgaon</div>
+      </div>
+    </body></html>
+    """
+
+    class _FakeResp:
+        def __init__(self, text: str):
+            self.status_code = 200
+            self.text = text
+
+    class _FakeClient:
+        def get(self, url):
+            return _FakeResp(ecare_html if "ecareindia" in url else insh_html)
+
+    ec_jobs = jobs_fetcher._fetch_ecare_openings({"id": "ecare-india", "name": "e-Care India Pvt Ltd"}, client=_FakeClient())
+    assert len(ec_jobs) == 1
+    assert ec_jobs[0]["title"] == "Trainee – RCM (Non-Voice Process)"
+    assert ec_jobs[0]["city"] == "Chennai"
+
+    insh_jobs = jobs_fetcher._fetch_internshala_openings(city="", client=_FakeClient())
+    assert len(insh_jobs) == 1
+    assert insh_jobs[0]["title"] == "Medical Coding Executive"
+    assert insh_jobs[0]["domain"] == "medical-coding"
+
+    # Snapshot + Medical Coding filter must return > 0 relevant jobs
+    app = create_app(data_dir=tmp_path)
+    client = TestClient(app)
+    mc_res = client.get("/api/jobs", params={"domain": "medical-coding"})
+    assert mc_res.status_code == 200
+    mc = mc_res.json()
+    assert mc["count"] >= 1
+    assert all(j["match_score"] >= 50 for j in mc["jobs"])
+
+    # Verify index.html no longer shows Target base sidebar line & app.js handles hub objects cleanly
+    home_html = client.get("/").text
+    assert "sidebar-city" not in home_html
+    assert "Target base:" not in home_html
+    js_text = client.get("/static/app.js").text
+    assert "place?.city" in js_text
+
+
 
 

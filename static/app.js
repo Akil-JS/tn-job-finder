@@ -559,11 +559,6 @@ function renderProfile() {
   if ($("sidebar-name")) $("sidebar-name").textContent = p.name || "Candidate";
   if ($("sidebar-level")) $("sidebar-level").textContent = p.experience_level || "Fresher";
   if ($("sidebar-headline")) $("sidebar-headline").textContent = p.headline || "";
-  if ($("sidebar-city")) {
-    $("sidebar-city").textContent = p.preferred_city
-      ? `Target base: ${p.preferred_city}, Tamil Nadu`
-      : "Tamil Nadu Statewide";
-  }
 
   const skillBox = $("sidebar-skills");
   if (skillBox) {
@@ -624,10 +619,11 @@ function renderMetaDatalist() {
   dl.replaceChildren();
   const seen = new Set();
   [...(state.meta.hubs || []), ...(state.meta.districts || [])].forEach((place) => {
-    if (!place || seen.has(place)) return;
-    seen.add(place);
+    const label = typeof place === "string" ? place : (place?.city || "");
+    if (!label || seen.has(label)) return;
+    seen.add(label);
     const opt = document.createElement("option");
-    opt.value = place;
+    opt.value = label;
     dl.appendChild(opt);
   });
 }

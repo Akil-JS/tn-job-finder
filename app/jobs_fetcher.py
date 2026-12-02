@@ -33,11 +33,18 @@ IRRELEVANT_TITLE_PATTERNS = (
     "hr advisor",
     "hr consultant",
     "hr transformation",
+    "hr recruiter",
     "human resources",
     "talent acquisition",
     "recruiter",
     "principal engineer",
     "software engineer",
+    "robotics educator",
+    "coding and robotics",
+    "business development",
+    "tele callers",
+    "telecaller",
+    "customer support",
     "devops",
     "full stack",
     "payroll",
@@ -56,6 +63,12 @@ HEALTHCARE_POSITIVE_PATTERNS = (
     "hcpcs",
     "rcm",
     "billing",
+    "payment posting",
+    "credentialing",
+    "ar caller",
+    "ar analyst",
+    "ar calling",
+    "accounts receivable",
     "claims",
     "pharma",
     "pharmacist",
@@ -82,12 +95,12 @@ HEALTHCARE_POSITIVE_PATTERNS = (
 
 
 def is_bpharm_healthcare_relevant(title: str) -> bool:
-    """Filter out unrelated corporate HR/Software/Accounting jobs from healthcare feeds."""
+    """Filter out unrelated corporate HR/Software/Accounting/Teaching jobs from feeds."""
     low = f" {(title or '').lower()} "
-    if any(k in low for k in HEALTHCARE_POSITIVE_PATTERNS):
-        return True
     if any(bad in low for bad in IRRELEVANT_TITLE_PATTERNS):
         return False
+    if any(k in low for k in HEALTHCARE_POSITIVE_PATTERNS):
+        return True
     return True
 
 
@@ -134,7 +147,23 @@ def score_job_posting(profile: ResumeProfile, job: dict, selected_city: str = ""
     has_pharma = "Pharmacy (B.Pharm)" in profile.skills
 
     score = 35
-    if any(k in blob for k in ("medical cod", "icd", "cpt", "hcpcs", "rcm", "medical billing", "claims")):
+    if any(
+        k in blob
+        for k in (
+            "medical cod",
+            "icd",
+            "cpt",
+            "hcpcs",
+            "rcm",
+            "medical billing",
+            "claims",
+            "payment posting",
+            "ar caller",
+            "ar calling",
+            "ar analyst",
+            "credentialing",
+        )
+    ):
         score += 32 if has_coding else 15
     elif any(k in blob for k in ("pharmacovigilance", "drug safety", "icsr", "clinical", "pharma", "pharmacist", "qa", "qc")):
         score += 28 if has_pharma else 14
@@ -391,6 +420,158 @@ def _fetch_vee_openings(company: dict, client: httpx.Client | None = None) -> li
     return jobs
 
 
+def _fetch_ecare_openings(company: dict, client: httpx.Client | None = None) -> list[dict]:
+    """Fetch live Chennai RCM/Billing/Coding openings from e-Care India careers."""
+    url = company.get("careers_url") or "https://www.ecareindia.com/careers/"
+    own = client is None
+    if own:
+        client = httpx.Client(timeout=12.0, headers={"User-Agent": BROWSER_UA}, follow_redirects=True)
+    jobs: list[dict] = []
+    seen_urls: set[str] = set()
+    try:
+        resp = client.get(url)
+        if resp.status_code != 200:
+            return []
+        doc = lxml_html.fromstring(resp.text)
+        for anchor in doc.xpath("//a[contains(@href, 'awsm_job_openings')]"):
+            href = (anchor.get("href") or "").strip()
+            raw_title = re.sub(r"\s+", " ", anchor.text_content() or "").strip()
+            if not href or href in seen_urls or not raw_title:
+                continue
+            title = re.split(
+                r"\s+(?:Billing Operations|AR Calling|Credentialing|Support)\s+Chennai\b",
+                raw_title,
+                maxsplit=1,
+            )[0].strip()
+            title = re.sub(r"\s*More Details\s*$", "", title, flags=re.IGNORECASE).strip()
+            if not title or not is_bpharm_healthcare_relevant(title):
+                continue
+            seen_urls.add(href)
+            jobs.append(
+                {
+                    "id": _job_id("ecare", href),
+                    "company_id": company.get("id", "ecare-india"),
+                    "company_name": company.get("name", "e-Care India Pvt Ltd"),
+                    "domain": "medical-coding",
+                    "title": title,
+                    "city": "Chennai",
+                    "location": "Chennai, Tamil Nadu",
+                    "posted_date": "Active",
+                    "apply_url": href,
+                    "source_ats": "e-Care India Careers",
+                    "summary": f"{company.get('name', 'e-Care India')} direct Chennai healthcare RCM / billing requisition.",
+                }
+            )
+    except Exception:
+        return []
+    finally:
+        if own:
+            client.close()
+    return jobs
+
+
+def _fetch_internshala_openings(city: str = "", client: httpx.Client | None = None) -> list[dict]:
+    """Fetch Tamil Nadu and remote Medical Coding / B.Pharm jobs from Internshala public listings."""
+    pages = [
+        ("https://internshala.com/jobs/medical-coding-jobs/", "medical-coding"),
+        ("https://internshala.com/jobs/medical-coding-jobs-in-chennai/", "medical-coding"),
+        ("https://internshala.com/jobs/pharmaceutical-jobs/", "pharma-clinical"),
+    ]
+    city_filter = city.strip().lower()
+    own = client is None
+    if own:
+        client = httpx.Client(timeout=12.0, headers={"User-Agent": BROWSER_UA}, follow_redirects=True)
+    jobs: list[dict] = []
+    seen_urls: set[str] = set()
+    try:
+        for page_url, default_domain in pages:
+            try:
+                resp = client.get(page_url)
+                if resp.status_code != 200:
+                    continue
+                doc = lxml_html.fromstring(resp.text)
+                for card in doc.xpath("//div[contains(@class,'individual_internship')]"):
+                    title = re.sub(
+                        r"\s+",
+                        " ",
+                        " ".join(card.xpath(".//a[contains(@class,'job-title-href')]//text()")),
+                    ).strip()
+                    comp = re.sub(
+                        r"\s+",
+                        " ",
+                        " ".join(card.xpath(".//p[contains(@class,'company-name')]//text()")),
+                    ).strip()
+                    loc_text = re.sub(
+                        r"\s+",
+                        " ",
+                        " ".join(card.xpath(".//div[contains(@class,'locations')]//text()")),
+                    ).strip()
+                    rel_href = (card.xpath(".//a[contains(@class,'job-title-href')]/@href") or [""])[0].strip()
+                    if not title or not rel_href or not is_bpharm_healthcare_relevant(title):
+                        continue
+                    t_low = title.lower()
+                    if not any(
+                        kw in t_low
+                        for kw in (
+                            "medical",
+                            "ar caller",
+                            "rcm",
+                            "billing",
+                            "pharmac",
+                            "clinical",
+                            "drug safety",
+                            "icd",
+                        )
+                    ):
+                        continue
+
+                    full_url = f"https://internshala.com{rel_href}" if rel_href.startswith("/") else rel_href
+                    if full_url in seen_urls:
+                        continue
+
+                    slug_and_loc = f"{rel_href} {loc_text}".lower()
+                    matched_city = _extract_tn_city(slug_and_loc, fallback="")
+                    is_remote = any(tok in slug_and_loc for tok in ("remote", "work-from-home", "work from home"))
+                    if not matched_city and not is_remote:
+                        continue
+                    if city_filter and matched_city and city_filter not in matched_city.lower() and not is_remote:
+                        continue
+
+                    loc_display = (
+                        f"{matched_city}, Tamil Nadu"
+                        if matched_city
+                        else "Remote / Work From Home (India)"
+                    )
+                    domain = default_domain
+                    if any(k in t_low for k in ("medical coding", "ar caller", "rcm", "billing")):
+                        domain = "medical-coding"
+                    elif "pharmacist" in t_low or "medical counsellor" in t_low:
+                        domain = "hospitals-diagnostics"
+
+                    seen_urls.add(full_url)
+                    jobs.append(
+                        {
+                            "id": _job_id("insh", full_url),
+                            "company_id": "",
+                            "company_name": comp or "Healthcare Employer",
+                            "domain": domain,
+                            "title": title,
+                            "city": matched_city or "Remote",
+                            "location": loc_display,
+                            "posted_date": "Active",
+                            "apply_url": full_url,
+                            "source_ats": "Internshala Jobs",
+                            "summary": f"{title} at {comp or 'Employer'} ({loc_display}).",
+                        }
+                    )
+            except Exception:
+                continue
+    finally:
+        if own:
+            client.close()
+    return jobs
+
+
 def _search_ddg_exact_postings(company_name: str, city: str = "", query: str = "", limit: int = 8, client: httpx.Client | None = None) -> list[dict]:
     """Search DuckDuckGo Lite specifically for exact job posting URLs (ATS + Job boards)."""
     city_part = city.strip() or "Tamil Nadu"
@@ -457,6 +638,8 @@ def fetch_company_exact_jobs(
             jobs = _fetch_smartrecruiters_company(company, city=city, limit=15, client=client)
         elif ats_type == "html_vee":
             jobs = _fetch_vee_openings(company, client=client)
+        elif ats_type == "html_ecare":
+            jobs = _fetch_ecare_openings(company, client=client)
 
         if not jobs:
             search_city = city.strip() or (company.get("cities") or ["Chennai"])[0]
@@ -508,12 +691,20 @@ def collect_live_open_jobs(
                 items = _fetch_smartrecruiters_company(company, city=city, limit=10, client=client)
             elif ats_type == "html_vee":
                 items = _fetch_vee_openings(company, client=client)
+            elif ats_type == "html_ecare":
+                items = _fetch_ecare_openings(company, client=client)
 
             for item in items:
                 url = item.get("apply_url", "")
                 if url and url not in seen_urls:
                     seen_urls.add(url)
                     collected.append(item)
+
+        for board_item in _fetch_internshala_openings(city=city, client=client):
+            url = board_item.get("apply_url", "")
+            if url and url not in seen_urls:
+                seen_urls.add(url)
+                collected.append(board_item)
 
         if include_web:
             role_q = query.strip() or "Medical Coding OR B.Pharm OR Pharmacovigilance"

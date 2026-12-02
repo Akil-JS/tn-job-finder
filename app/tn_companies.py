@@ -229,7 +229,7 @@ CURATED_COMPANIES: list[dict] = [
         "address_area": "Mount Road, Chennai",
         "website": "https://www.ecareindia.com",
         "careers_url": "https://www.ecareindia.com/careers/",
-        "ats_type": "portal",
+        "ats_type": "html_ecare",
         "target_roles": ["Medical Billing Trainee", "Medical Coding Executive", "AR Analyst"],
         "fresher_friendly": True,
         "work_modes": ["On-site"],
