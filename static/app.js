@@ -643,8 +643,10 @@ function updateGeminiStatusUI() {
     pill.className = ready ? "badge badge-accent" : "badge";
   }
   if (copilotBadge) {
-    copilotBadge.textContent = ready ? "Gemini B.Pharm AI Ready" : "Offline B.Pharm Coach";
-    copilotBadge.className = ready ? "badge badge-accent" : "badge";
+    copilotBadge.textContent = ready
+      ? "Gemini B.Pharm AI Ready"
+      : "Offline B.Pharm Coach (Set Render GEMINI_API_KEY or Session Key)";
+    copilotBadge.className = ready ? "badge badge-accent" : "badge badge-warn";
   }
 }
 

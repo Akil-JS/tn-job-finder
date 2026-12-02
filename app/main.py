@@ -25,6 +25,7 @@ from app.jobs_fetcher import (
     DEFAULT_SNAPSHOT_PATH,
     collect_live_open_jobs,
     fetch_company_exact_jobs,
+    is_bpharm_healthcare_relevant,
     load_open_jobs_snapshot,
     save_open_jobs_snapshot,
     score_job_posting,
@@ -488,6 +489,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         q_clean = q.strip().lower()
         scored: list[dict] = []
         for raw_job in raw_jobs:
+            if not is_bpharm_healthcare_relevant(raw_job.get("title", "")):
+                continue
             if domain and domain != "all" and raw_job.get("domain") != domain:
                 continue
             job_city = (raw_job.get("city") or "").lower()

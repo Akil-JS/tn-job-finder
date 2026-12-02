@@ -70,6 +70,16 @@ INTERVIEW_BANK: dict[str, list[dict[str, str]]] = {
             "answer": "Never assume or invent a diagnosis. Apply official ICD-10 guidelines and raise a compliant provider query or clarification flag to protect audit integrity.",
             "tip": "Compliance always beats raw speed in fresher assessments.",
         },
+        {
+            "question": "Explain principal diagnosis vs secondary comorbidities in IP-DRG / Hospital coding.",
+            "answer": "The principal diagnosis is the condition established after study to be chiefly responsible for admitting the patient to the hospital, whereas comorbidities/complications (CC/MCC) coexist at admission or develop later and impact severity and length of stay.",
+            "tip": "Show you understand how accurate secondary coding reflects true clinical complexity.",
+        },
+        {
+            "question": "What is HCC (Risk Adjustment) coding and why is pharmacology knowledge helpful?",
+            "answer": "Hierarchical Condition Category (HCC) coding captures chronic diseases (like diabetes with complications, CKD, COPD, heart failure) yearly for Medicare Advantage risk scoring. B.Pharm drug knowledge helps cross-check medications against untreated/undocumented chronic conditions (MEAT criteria: Monitor, Evaluate, Assess, Treat).",
+            "tip": "Great talking point for Optum, Episource, Omega, CorroHealth, and Sagility.",
+        },
     ],
     "pharma-clinical": [
         {
@@ -91,6 +101,16 @@ INTERVIEW_BANK: dict[str, list[dict[str, str]]] = {
             "question": "Walk through your B.Pharm final-year project.",
             "answer": "Summarize your objective, literature survey, experimental protocol, analytical observations, statistical summary, and final conclusion clearly—highlighting accuracy and scientific documentation.",
             "tip": "Connect experimental recording discipline to clinical trial Case Report Form (CRF) and GCP documentation.",
+        },
+        {
+            "question": "What is the difference between an Adverse Event (AE), Adverse Drug Reaction (ADR), and Serious Adverse Event (SAE)?",
+            "answer": "An AE is any untoward medical occurrence in a patient after taking a medicine (not necessarily caused by it); an ADR implies at least a reasonable causal relationship between drug and reaction; an SAE meets one of the regulatory seriousness outcomes such as hospitalization, life-threatening risk, disability, or death.",
+            "tip": "Key foundational distinction tested in IQVIA, ICON, Accenture, and Cognizant interviews.",
+        },
+        {
+            "question": "What is ICH-GCP and what role does Informed Consent play in Clinical Research?",
+            "answer": "ICH-GCP is an international ethical and scientific quality standard for designing, conducting, recording, and reporting human trials. Informed Consent ensures subjects voluntarily confirm willingness after understanding trial risks, benefits, and confidentiality.",
+            "tip": "Useful for CRO / Clinical Research Coordinator roles at KMCH, SRMC, CMC Vellore, ICON, and IQVIA.",
         },
     ],
     "qa-qc-pharma": [
@@ -346,6 +366,77 @@ def _bpharm_playbook_reply(profile: ResumeProfile, msg: str, focus_area: str) ->
     return None
 
 
+def _extract_interview_count(msg: str) -> int:
+    m = re.search(r"\b(\d{1,2})\b", msg)
+    if not m:
+        return 5
+    return max(3, min(15, int(m.group(1))))
+
+
+def _salary_experience_reply(
+    profile: ResumeProfile,
+    msg: str,
+    city_hit: str,
+    companies: list[dict],
+) -> str | None:
+    """Answer salary / package / experience queries realistically for TN B.Pharm roles."""
+    is_salary_q = any(k in msg for k in ("salary", "ctc", "package", "pay", "50k", "40k", "30k", "lpa", "wage", "earning"))
+    is_exp_q = any(k in msg for k in ("experience", "experienced", "1 yr", "1yr", "1 year", "2 year", "2 yr"))
+    if not (is_salary_q or is_exp_q):
+        return None
+
+    target_city = city_hit.title() if city_hit else "Chennai"
+    city_matches = [
+        c for c in companies
+        if any(target_city.lower() in city.lower() for city in c.get("cities", []))
+    ]
+    # Prefer MNCs / global pharma / specialty coding hubs that offer higher experienced pay bands
+    high_band_ids = (
+        "iqvia", "icon", "accenture", "optum", "corrohealth", "omega", "cognizant",
+        "tcs", "parexel", "labcorp", "piramal", "caplin", "solara", "r1-rcm", "access",
+    )
+    prioritized = sorted(
+        city_matches,
+        key=lambda c: (
+            1 if any(h in c.get("id", "") or h in c.get("name", "").lower() for h in high_band_ids) else 0,
+            c.get("match_score", 0),
+        ),
+        reverse=True,
+    )
+
+    mention_50k = "50k" in msg or "50,000" in msg or "50000" in msg
+    mention_1yr = any(k in msg for k in ("1 year", "1 yr", "1yr", "one year"))
+
+    lines = [
+        f"B.Pharm + Healthcare Salary & 1-Year Experienced Strategy ({target_city}):"
+    ]
+    if mention_50k or mention_1yr:
+        lines.append(
+            "\nReality Check for Rs. 50,000/month (~6 LPA) at 1 Year Experience in Chennai:\n"
+            "- Standard 1-year medical coders/QC chemists usually earn Rs. 24,000–35,000/mo.\n"
+            "- To reach Rs. 45,000–55,000/mo in Chennai, target specialty Tier-1 MNC tracks where experience + certification compound pay:"
+        )
+    else:
+        lines.append("\nTypical Chennai B.Pharm Pay Bands (1 Year Experience):")
+
+    lines.extend([
+        "- Pharmacovigilance / Drug Safety MNCs (IQVIA, Accenture, ICON, Cognizant, TCS, Parexel, Labcorp): ~4.2–6.0 LPA with 1+ yr ICSR/MedDRA/Oracle Argus exposure.",
+        "- Specialty Medical Coding (Optum, CorroHealth, Omega, R1 RCM, Episource): ~4.0–5.8 LPA when pairing 1 yr chart experience + **AAPC CPC** / **IP-DRG / HCC / Surgery** + US shift allowance/incentives.",
+        "- Pharma Regulatory Affairs / Analytical QC (Piramal Pharma, Caplin Point, Orchid, Solara): ~3.5–5.2 LPA with CTD dossier or HPLC/Method Validation skill.",
+    ])
+
+    if prioritized:
+        lines.append(f"\nTop Higher-Band Target Employers in {target_city}:")
+        for c in prioritized[:6]:
+            lines.append(f"- {c['name']} ({c.get('domain_label', '')}) — Roles: {', '.join(c.get('target_roles', [])[:2])}")
+
+    lines.append(
+        "\nFastest 3 Moves to Hit 50k/mo: (1) Clear AAPC CPC if in Coding (or highlight Argus/MedDRA if in PV), "
+        "(2) Highlight audited quality/SLA metrics from your 1st year, and (3) Apply directly via global CRO/RCM portals listed in TN Company Directory -> Exact Jobs."
+    )
+    return "\n".join(lines)
+
+
 def _offline_copilot_reply(
     profile: ResumeProfile,
     message: str,
@@ -355,8 +446,21 @@ def _offline_copilot_reply(
     focus_area: str = "all",
 ) -> str:
     msg = message.lower().strip()
+    clean_words = re.findall(r"[a-z0-9]+", msg)
+
+    # Natural greeting handler instead of dumping random jobs
+    if len(clean_words) <= 3 and any(w in ("hi", "hello", "hey", "hai", "hii", "namaste", "morning", "evening") for w in clean_words):
+        return (
+            f"Hi {profile.name}! Ready to help with your **B.Pharm & Tamil Nadu Healthcare** job search.\n\n"
+            "Try asking things like:\n"
+            "- **Chennai 1-year experienced B.Pharm / 50k salary companies**\n"
+            "- **Give me 10 B.Pharm & Medical Coding interview questions**\n"
+            "- **Pharmacovigilance ICSR & MedDRA fresher companies in Chennai**\n"
+            "- **Draft an HR message for Vee Healthtek in Salem**"
+        )
+
     city_hit = next(
-        (c for c in ("salem", "mettur", "chennai", "coimbatore", "trichy", "madurai", "vellore", "hosur", "erode", "tirunelveli", "gummidipoondi") if c in msg),
+        (c for c in ("chennai", "salem", "mettur", "coimbatore", "trichy", "madurai", "vellore", "hosur", "erode", "tirunelveli", "gummidipoondi") if c in msg),
         "",
     )
 
@@ -376,6 +480,7 @@ def _offline_copilot_reply(
         return "\n".join(lines)
 
     if any(k in msg for k in ("interview", "question", "quiz", "mock", "prepare")):
+        count = _extract_interview_count(msg)
         topic = "medical-coding"
         if focus_area == "qa-qc-pharma" or any(k in msg for k in ("qa", "qc", "gmp", "alcoa", "hplc", "regulatory")):
             topic = "qa-qc-pharma"
@@ -385,11 +490,30 @@ def _offline_copilot_reply(
             topic = "hospitals-diagnostics"
         elif "hr" in msg or "introduce" in msg or "yourself" in msg:
             topic = "hr-fresher"
-        qs = INTERVIEW_BANK.get(topic, INTERVIEW_BANK["medical-coding"])
-        out = [f"B.Pharm Interview Practice ({topic.replace('-', ' ').title()}) for {profile.name}:"]
-        for i, q in enumerate(qs[:3], start=1):
-            out.append(f"\n{i}. Q: {q['question']}\n   Key Answer: {q['answer']}\n   Tip: {q['tip']}")
+
+        # Assemble `count` unique questions starting from primary track and topping up from adjacent B.Pharm banks
+        ordered_topics = [topic] + [t for t in ("medical-coding", "pharma-clinical", "qa-qc-pharma", "hospitals-diagnostics", "hr-fresher") if t != topic]
+        collected_qs: list[tuple[str, dict]] = []
+        seen_q: set[str] = set()
+        for t_key in ordered_topics:
+            for item in INTERVIEW_BANK.get(t_key, []):
+                if item["question"] not in seen_q:
+                    seen_q.add(item["question"])
+                    collected_qs.append((t_key, item))
+                if len(collected_qs) >= count:
+                    break
+            if len(collected_qs) >= count:
+                break
+
+        out = [f"Top {len(collected_qs)} B.Pharm & Healthcare Interview Questions ({topic.replace('-', ' ').title()} + Core Tracks):"]
+        for i, (t_key, q) in enumerate(collected_qs, start=1):
+            tag = "" if t_key == topic else f" [{t_key.replace('-', ' ').title()}]"
+            out.append(f"\n{i}. **Q{tag}:** {q['question']}\n   Answer: {q['answer']}\n   Tip: {q['tip']}")
         return "\n".join(out)
+
+    salary_reply = _salary_experience_reply(profile, msg, city_hit, companies)
+    if salary_reply:
+        return salary_reply
 
     if any(k in msg for k in ("cover", "email", "message", "draft")):
         target_comp = companies[0]["name"] if companies else "Vee Healthtek"
@@ -412,9 +536,21 @@ def _offline_copilot_reply(
     if bpharm_answer:
         return bpharm_answer
 
-    filtered_jobs = open_jobs
+    from app.jobs_fetcher import is_bpharm_healthcare_relevant
+
+    relevant_jobs = [j for j in open_jobs if is_bpharm_healthcare_relevant(j.get("title", ""))]
+    filtered_jobs = relevant_jobs
     if city_hit:
-        filtered_jobs = [j for j in open_jobs if city_hit in f"{j.get('city', '')} {j.get('location', '')}".lower()]
+        filtered_jobs = [j for j in relevant_jobs if city_hit in f"{j.get('city', '')} {j.get('location', '')}".lower()]
+        # Rank exact primary city matches & higher fit scores first
+        filtered_jobs.sort(
+            key=lambda j: (
+                1 if (j.get("city") or "").lower() == city_hit else 0,
+                j.get("match_score", 0),
+            ),
+            reverse=True,
+        )
+
     filtered_comps = companies
     if city_hit:
         target = "salem" if city_hit == "mettur" else city_hit
@@ -422,11 +558,11 @@ def _offline_copilot_reply(
 
     lines = [
         f"B.Pharm & Healthcare Recommendations for {profile.name} ({profile.headline})"
-        + (f" near {city_hit.title()}" if city_hit else " across Tamil Nadu")
+        + (f" in {city_hit.title()}" if city_hit else " across Tamil Nadu")
         + ":"
     ]
     if filtered_jobs:
-        lines.append("\nExact Open Postings Found:")
+        lines.append("\nRelevant Open Postings Found:")
         for j in filtered_jobs[:5]:
             lines.append(f"- {j['title']} @ {j['company_name']} ({j['city']}) — {j['match_score']}% fit [{j.get('fresher_fit', '')}]")
     if filtered_comps:
@@ -434,7 +570,7 @@ def _offline_copilot_reply(
         for c in filtered_comps[:5]:
             lines.append(f"- {c['name']} ({', '.join(c.get('cities', []))}) — {c.get('match_score', 80)}% fit | Roles: {', '.join(c.get('target_roles', [])[:2])}")
     if not filtered_jobs and not filtered_comps:
-        lines.append("Try clicking 'Refresh Live ATS Jobs' on Exact Job Postings or switch city to Salem, Chennai, or Coimbatore.")
+        lines.append("Try clicking 'Refresh Live Jobs' on Exact Job Postings or switch city to Salem, Chennai, or Coimbatore.")
     return "\n".join(lines)
 
 

@@ -29,6 +29,67 @@ TN_LOCATION_MARKERS = [
 
 DEFAULT_SNAPSHOT_PATH = Path(__file__).resolve().parent / "open_jobs_snapshot.json"
 
+IRRELEVANT_TITLE_PATTERNS = (
+    "hr advisor",
+    "hr consultant",
+    "hr transformation",
+    "human resources",
+    "talent acquisition",
+    "recruiter",
+    "principal engineer",
+    "software engineer",
+    "devops",
+    "full stack",
+    "payroll",
+    "chartered accountant",
+    "tax manager",
+    "facilities manager",
+    "sales, marketing",
+)
+
+HEALTHCARE_POSITIVE_PATTERNS = (
+    "medical",
+    "coding",
+    "coder",
+    "icd",
+    "cpt",
+    "hcpcs",
+    "rcm",
+    "billing",
+    "claims",
+    "pharma",
+    "pharmacist",
+    "pharmacovigilance",
+    "drug safety",
+    "icsr",
+    "meddra",
+    "clinical",
+    "trial",
+    "regulatory",
+    "qa",
+    "qc",
+    "gmp",
+    "tmf",
+    "cra",
+    "crc",
+    "cdc",
+    "safety",
+    "health",
+    "hospital",
+    "laboratory",
+    "scientific",
+)
+
+
+def is_bpharm_healthcare_relevant(title: str) -> bool:
+    """Filter out unrelated corporate HR/Software/Accounting jobs from healthcare feeds."""
+    low = f" {(title or '').lower()} "
+    if any(k in low for k in HEALTHCARE_POSITIVE_PATTERNS):
+        return True
+    if any(bad in low for bad in IRRELEVANT_TITLE_PATTERNS):
+        return False
+    return True
+
 
 def _job_id(source: str, url_or_key: str) -> str:
     return f"job-{source}-{hashlib.sha1(url_or_key.encode('utf-8', errors='ignore')).hexdigest()[:10]}"
@@ -127,7 +188,13 @@ def _fetch_workday_company(company: dict, query: str = "", city: str = "", limit
         return []
 
     url = f"{base}/wday/cxs/{tenant}/{site}/jobs"
-    search_text = " ".join(part for part in (city.strip() or "Chennai", query.strip()) if part).strip()
+    role_hint = query.strip()
+    if not role_hint:
+        if company.get("domain") == "medical-coding":
+            role_hint = "Medical Coding"
+        elif company.get("domain") == "pharma-clinical":
+            role_hint = "Clinical"
+    search_text = " ".join(part for part in (city.strip() or "Chennai", role_hint) if part).strip()
     headers = {
         "User-Agent": BROWSER_UA,
         "Accept": "application/json",
@@ -148,7 +215,7 @@ def _fetch_workday_company(company: dict, query: str = "", city: str = "", limit
             title = (p.get("title") or "").strip()
             ext_path = (p.get("externalPath") or "").strip()
             loc = (p.get("locationsText") or "").strip() or (city or "Chennai, India")
-            if not title or not ext_path:
+            if not title or not ext_path or not is_bpharm_healthcare_relevant(title):
                 continue
             apply_url = f"{base}/{site}{ext_path}"
             jobs.append(
@@ -201,7 +268,7 @@ def _fetch_oracle_company(company: dict, query: str = "", city: str = "", limit:
             req_id = str(r.get("Id") or "").strip()
             title = (r.get("Title") or "").strip()
             primary_loc = (r.get("PrimaryLocation") or "").strip()
-            if not req_id or not title:
+            if not req_id or not title or not is_bpharm_healthcare_relevant(title):
                 continue
             if not _is_tamil_nadu_or_india(primary_loc) and "india" not in primary_loc.lower():
                 continue
@@ -250,7 +317,7 @@ def _fetch_smartrecruiters_company(company: dict, city: str = "", limit: int = 1
             pid = p.get("id") or ""
             loc_obj = p.get("location") or {}
             loc_str = ", ".join(x for x in (loc_obj.get("city"), loc_obj.get("region"), loc_obj.get("country")) if x)
-            if not title or not pid:
+            if not title or not pid or not is_bpharm_healthcare_relevant(title):
                 continue
             if city and city.lower() not in loc_str.lower() and "tamil nadu" not in loc_str.lower():
                 continue
@@ -293,7 +360,13 @@ def _fetch_vee_openings(company: dict, client: httpx.Client | None = None) -> li
         for a in doc.xpath("//a[@href]"):
             href = (a.get("href") or "").strip()
             txt = re.sub(r"\s+", " ", a.text_content() or "").strip()
-            if "current-openings/" in href and href not in seen and txt and "read more" not in txt.lower():
+            if (
+                "current-openings/" in href
+                and href not in seen
+                and txt
+                and "read more" not in txt.lower()
+                and is_bpharm_healthcare_relevant(txt)
+            ):
                 seen.add(href)
                 jobs.append(
                     {

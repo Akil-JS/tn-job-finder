@@ -449,4 +449,40 @@ def test_bpharm_copilot_tracks_status_and_gemini_interactions(tmp_path: Path, mo
     assert "IQVIA" in gem_data["reply"]
 
 
+def test_offline_copilot_greeting_salary_10_questions_and_job_filter(tmp_path: Path, monkeypatch):
+    from app.jobs_fetcher import is_bpharm_healthcare_relevant
+
+    assert is_bpharm_healthcare_relevant("HR Advisor") is False
+    assert is_bpharm_healthcare_relevant("Principal Engineer II") is False
+    assert is_bpharm_healthcare_relevant("Clinical Data Coordinator") is True
+    assert is_bpharm_healthcare_relevant("Medical Coding Trainee") is True
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    app = create_app(data_dir=tmp_path)
+    client = TestClient(app)
+
+    hi_res = client.post("/api/assistant/chat", json={"message": "hi"})
+    assert hi_res.status_code == 200
+    assert "Try asking" in hi_res.json()["reply"]
+    assert "Principal Engineer" not in hi_res.json()["reply"]
+
+    sal_res = client.post(
+        "/api/assistant/chat",
+        json={"message": "I am 1 Year experienced i need a 50k salary companines in chennai"},
+    )
+    assert sal_res.status_code == 200
+    sal_text = sal_res.json()["reply"]
+    assert "50,000" in sal_text
+    assert "Chennai" in sal_text
+    assert "IQVIA" in sal_text
+    assert "AAPC CPC" in sal_text
+
+    q_res = client.post("/api/assistant/chat", json={"message": "give me a 10 interview questions"})
+    assert q_res.status_code == 200
+    q_text = q_res.json()["reply"]
+    assert "Top 10 " in q_text
+    assert "10. **Q" in q_text
+
+
+
 
