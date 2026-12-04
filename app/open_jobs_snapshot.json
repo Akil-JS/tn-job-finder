@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-02T18:33:44",
-  "count": 20,
+  "updated_at": "2026-12-04T03:26:27",
+  "count": 17,
   "jobs": [
     {
       "id": "job-ecare-0965d7dd58",
@@ -146,17 +146,17 @@
       "summary": "AR Caller at SmartGround Infotech Private Limited (Remote / Work From Home (India))."
     },
     {
-      "id": "job-insh-4d78b356e6",
+      "id": "job-insh-b3e4310945",
       "company_id": "",
-      "company_name": "Innoknowvex",
-      "domain": "medical-coding",
-      "title": "Medical Coding",
-      "city": "Remote",
-      "location": "Remote / Work From Home (India)",
+      "company_name": "Janaas Consultancy Services",
+      "domain": "hospitals-diagnostics",
+      "title": "Medical Counsellor",
+      "city": "Chennai",
+      "location": "Chennai, Tamil Nadu",
       "posted_date": "Active",
-      "apply_url": "https://internshala.com/internship/detail/work-from-home-part-time-medical-coding-internship-at-innoknowvex1793681692",
+      "apply_url": "https://internshala.com/job/detail/medical-counsellor-job-in-chennai-at-janaas-consultancy-services1793771828",
       "source_ats": "Internshala Jobs",
-      "summary": "Medical Coding at Innoknowvex (Remote / Work From Home (India))."
+      "summary": "Medical Counsellor at Janaas Consultancy Services (Chennai, Tamil Nadu)."
     },
     {
       "id": "job-insh-5b0dbecee2",
@@ -170,19 +170,6 @@
       "apply_url": "https://internshala.com/job/detail/pharmacist-job-in-chennai-at-janaas-consultancy-services1794465821",
       "source_ats": "Internshala Jobs",
       "summary": "Pharmacist at Janaas Consultancy Services (Chennai, Tamil Nadu)."
-    },
-    {
-      "id": "job-insh-b3e4310945",
-      "company_id": "",
-      "company_name": "Janaas Consultancy Services",
-      "domain": "hospitals-diagnostics",
-      "title": "Medical Counsellor",
-      "city": "Chennai",
-      "location": "Chennai, Tamil Nadu",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/medical-counsellor-job-in-chennai-at-janaas-consultancy-services1793771828",
-      "source_ats": "Internshala Jobs",
-      "summary": "Medical Counsellor at Janaas Consultancy Services (Chennai, Tamil Nadu)."
     },
     {
       "id": "job-insh-f660049a6a",
@@ -222,32 +209,6 @@
       "apply_url": "https://internshala.com/job/detail/fresher-remote-part-time-clinical-trials-research-internship-wfh-part-time-job-at-arzon-global-labs1794651969",
       "source_ats": "Internshala Jobs",
       "summary": "Clinical Trials & Research - Internship (WFH & Part Time) at ARZON GLOBAL LABS (Remote / Work From Home (India))."
-    },
-    {
-      "id": "job-insh-560b8c7b1b",
-      "company_id": "",
-      "company_name": "Pfizer",
-      "domain": "pharma-clinical",
-      "title": "Manager - Medical Communications And Content Solutions (MCCS)",
-      "city": "Remote",
-      "location": "Remote / Work From Home (India)",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/remote-manager-medical-communications-and-content-solutions-mccs-job-at-pfizer1795890672",
-      "source_ats": "Internshala Jobs",
-      "summary": "Manager - Medical Communications And Content Solutions (MCCS) at Pfizer (Remote / Work From Home (India))."
-    },
-    {
-      "id": "job-insh-b8b9caebdd",
-      "company_id": "",
-      "company_name": "Pfizer",
-      "domain": "pharma-clinical",
-      "title": "Program Manager, Medical Communications And Content Solutions (MCCS)",
-      "city": "Remote",
-      "location": "Remote / Work From Home (India)",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/remote-program-manager-medical-communications-and-content-solutions-mccs-job-at-pfizer1795890667",
-      "source_ats": "Internshala Jobs",
-      "summary": "Program Manager, Medical Communications And Content Solutions (MCCS) at Pfizer (Remote / Work From Home (India))."
     },
     {
       "id": "job-insh-0285fb99da",
