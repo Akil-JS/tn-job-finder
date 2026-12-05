@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-04T03:26:27",
-  "count": 17,
+  "updated_at": "2026-12-05T10:59:26",
+  "count": 16,
   "jobs": [
     {
       "id": "job-ecare-0965d7dd58",
@@ -172,19 +172,6 @@
       "summary": "Pharmacist at Janaas Consultancy Services (Chennai, Tamil Nadu)."
     },
     {
-      "id": "job-insh-f660049a6a",
-      "company_id": "",
-      "company_name": "Clinogenesis Research Institute",
-      "domain": "pharma-clinical",
-      "title": "Associate Pharmacovigilance - Freshers",
-      "city": "Remote",
-      "location": "Remote / Work From Home (India)",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/fresher-remote-associate-pharmacovigilance-freshers-job-at-clinogenesis-research-institute1795631465",
-      "source_ats": "Internshala Jobs",
-      "summary": "Associate Pharmacovigilance - Freshers at Clinogenesis Research Institute (Remote / Work From Home (India))."
-    },
-    {
       "id": "job-insh-66233e38d5",
       "company_id": "",
       "company_name": "Clinogenesis Research Institute",
@@ -198,6 +185,19 @@
       "summary": "Clinical Research Associate - Freshers Only at Clinogenesis Research Institute (Remote / Work From Home (India))."
     },
     {
+      "id": "job-insh-f660049a6a",
+      "company_id": "",
+      "company_name": "Clinogenesis Research Institute",
+      "domain": "pharma-clinical",
+      "title": "Associate Pharmacovigilance - Freshers",
+      "city": "Remote",
+      "location": "Remote / Work From Home (India)",
+      "posted_date": "Active",
+      "apply_url": "https://internshala.com/job/detail/fresher-remote-associate-pharmacovigilance-freshers-job-at-clinogenesis-research-institute1795631465",
+      "source_ats": "Internshala Jobs",
+      "summary": "Associate Pharmacovigilance - Freshers at Clinogenesis Research Institute (Remote / Work From Home (India))."
+    },
+    {
       "id": "job-insh-99176ddef9",
       "company_id": "",
       "company_name": "ARZON GLOBAL LABS",
@@ -209,19 +209,6 @@
       "apply_url": "https://internshala.com/job/detail/fresher-remote-part-time-clinical-trials-research-internship-wfh-part-time-job-at-arzon-global-labs1794651969",
       "source_ats": "Internshala Jobs",
       "summary": "Clinical Trials & Research - Internship (WFH & Part Time) at ARZON GLOBAL LABS (Remote / Work From Home (India))."
-    },
-    {
-      "id": "job-insh-0285fb99da",
-      "company_id": "",
-      "company_name": "Orvionar Tech",
-      "domain": "pharma-clinical",
-      "title": "Pharmacovigilance",
-      "city": "Remote",
-      "location": "Remote / Work From Home (India)",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/internship/detail/work-from-home-pharmacovigilance-internship-at-orvionar-tech1793783949",
-      "source_ats": "Internshala Jobs",
-      "summary": "Pharmacovigilance at Orvionar Tech (Remote / Work From Home (India))."
     }
   ]
 }
