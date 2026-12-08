@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-07T11:52:53",
-  "count": 16,
+  "updated_at": "2026-12-08T13:31:52",
+  "count": 18,
   "jobs": [
     {
       "id": "job-ecare-0965d7dd58",
@@ -172,6 +172,19 @@
       "summary": "Medical Counsellor at Janaas Consultancy Services (Chennai, Tamil Nadu)."
     },
     {
+      "id": "job-insh-b3f2aea931",
+      "company_id": "",
+      "company_name": "Pfizer",
+      "domain": "medical-coding",
+      "title": "Data Manager, Clinical Data Sciences",
+      "city": "Chennai",
+      "location": "Chennai, Tamil Nadu",
+      "posted_date": "Active",
+      "apply_url": "https://internshala.com/job/detail/fresher-data-manager-clinical-data-sciences-job-in-chennai-at-pfizer1796718665",
+      "source_ats": "Internshala Jobs",
+      "summary": "Data Manager, Clinical Data Sciences at Pfizer (Chennai, Tamil Nadu)."
+    },
+    {
       "id": "job-insh-f660049a6a",
       "company_id": "",
       "company_name": "Clinogenesis Research Institute",
@@ -209,6 +222,19 @@
       "apply_url": "https://internshala.com/job/detail/fresher-remote-part-time-clinical-trials-research-internship-wfh-part-time-job-at-arzon-global-labs1794651969",
       "source_ats": "Internshala Jobs",
       "summary": "Clinical Trials & Research - Internship (WFH & Part Time) at ARZON GLOBAL LABS (Remote / Work From Home (India))."
+    },
+    {
+      "id": "job-insh-9f1f09d48b",
+      "company_id": "",
+      "company_name": "Pfizer",
+      "domain": "pharma-clinical",
+      "title": "Associate, Associate Data Manager, Clinical Data Sciences",
+      "city": "Chennai",
+      "location": "Chennai, Tamil Nadu",
+      "posted_date": "Active",
+      "apply_url": "https://internshala.com/job/detail/fresher-associate-associate-data-manager-clinical-data-sciences-job-in-chennai-at-pfizer1796718665",
+      "source_ats": "Internshala Jobs",
+      "summary": "Associate, Associate Data Manager, Clinical Data Sciences at Pfizer (Chennai, Tamil Nadu)."
     }
   ]
 }
