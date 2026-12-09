@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-08T13:31:52",
-  "count": 18,
+  "updated_at": "2026-12-09T15:14:01",
+  "count": 24,
   "jobs": [
     {
       "id": "job-ecare-0965d7dd58",
@@ -107,6 +107,97 @@
       "summary": "e-Care India Pvt Ltd direct Chennai healthcare RCM / billing requisition."
     },
     {
+      "id": "job-wd-ae7da5b6d6",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding : IP-DRG",
+      "city": "Chennai",
+      "location": "2 Locations",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Hyderabad-India/Medical-Coding---IP-DRG_R220000001977",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (2 Locations)."
+    },
+    {
+      "id": "job-wd-711d760981",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Director- Analytics-BI",
+      "city": "Chennai",
+      "location": "Gurugram, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Gurugram-India/Director--Analytics-BI_R260000003173-1",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Gurugram, India)."
+    },
+    {
+      "id": "job-wd-d7242d7042",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding - Certified Freshers (IP & OP)",
+      "city": "Chennai",
+      "location": "Hyderabad, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Hyderabad-India/Medical-Coding---Certified-Freshers--IP---OP-_R260000000003",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Hyderabad, India)."
+    },
+    {
+      "id": "job-wd-3c67f929a6",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding - IP",
+      "city": "Chennai",
+      "location": "Chennai, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Chennai-India/Medical-Coding---IP_R260000000006-2",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Chennai, India)."
+    },
+    {
+      "id": "job-wd-68a327fa34",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding - IP",
+      "city": "Chennai",
+      "location": "Hyderabad, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Hyderabad-India/Medical-Coding---IP_R260000000002-2",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Hyderabad, India)."
+    },
+    {
+      "id": "job-wd-f98a76e2f8",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding - IP",
+      "city": "Chennai",
+      "location": "Noida, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Noida-India/Medical-Coding---IP_R260000000008",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Noida, India)."
+    },
+    {
+      "id": "job-wd-6079fb2e90",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding - OP",
+      "city": "Chennai",
+      "location": "Noida, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Noida-India/Medical-Coding---OP_R260000000007",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Noida, India)."
+    },
+    {
       "id": "job-orc-46ff874a93",
       "company_id": "apollo-hospitals",
       "company_name": "Apollo Hospitals",
@@ -209,19 +300,6 @@
       "apply_url": "https://internshala.com/job/detail/fresher-remote-clinical-research-associate-freshers-only-job-at-clinogenesis-research-institute1795631466",
       "source_ats": "Internshala Jobs",
       "summary": "Clinical Research Associate - Freshers Only at Clinogenesis Research Institute (Remote / Work From Home (India))."
-    },
-    {
-      "id": "job-insh-99176ddef9",
-      "company_id": "",
-      "company_name": "ARZON GLOBAL LABS",
-      "domain": "pharma-clinical",
-      "title": "Clinical Trials & Research - Internship (WFH & Part Time)",
-      "city": "Remote",
-      "location": "Remote / Work From Home (India)",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/fresher-remote-part-time-clinical-trials-research-internship-wfh-part-time-job-at-arzon-global-labs1794651969",
-      "source_ats": "Internshala Jobs",
-      "summary": "Clinical Trials & Research - Internship (WFH & Part Time) at ARZON GLOBAL LABS (Remote / Work From Home (India))."
     },
     {
       "id": "job-insh-9f1f09d48b",
