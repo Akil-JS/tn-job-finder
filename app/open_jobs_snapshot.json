@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-10T17:05:25",
-  "count": 16,
+  "updated_at": "2026-12-11T18:30:32",
+  "count": 25,
   "jobs": [
     {
       "id": "job-ecare-0965d7dd58",
@@ -107,6 +107,123 @@
       "summary": "e-Care India Pvt Ltd direct Chennai healthcare RCM / billing requisition."
     },
     {
+      "id": "job-wd-ae7da5b6d6",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding : IP-DRG",
+      "city": "Chennai",
+      "location": "2 Locations",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Hyderabad-India/Medical-Coding---IP-DRG_R220000001977",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (2 Locations)."
+    },
+    {
+      "id": "job-wd-711d760981",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Director- Analytics-BI",
+      "city": "Chennai",
+      "location": "Gurugram, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Gurugram-India/Director--Analytics-BI_R260000003173-1",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Gurugram, India)."
+    },
+    {
+      "id": "job-wd-d7242d7042",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding - Certified Freshers (IP & OP)",
+      "city": "Chennai",
+      "location": "Hyderabad, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Hyderabad-India/Medical-Coding---Certified-Freshers--IP---OP-_R260000000003",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Hyderabad, India)."
+    },
+    {
+      "id": "job-wd-3c67f929a6",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding - IP",
+      "city": "Chennai",
+      "location": "Chennai, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Chennai-India/Medical-Coding---IP_R260000000006-2",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Chennai, India)."
+    },
+    {
+      "id": "job-wd-68a327fa34",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding - IP",
+      "city": "Chennai",
+      "location": "Hyderabad, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Hyderabad-India/Medical-Coding---IP_R260000000002-2",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Hyderabad, India)."
+    },
+    {
+      "id": "job-wd-f98a76e2f8",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding - IP",
+      "city": "Chennai",
+      "location": "Noida, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Noida-India/Medical-Coding---IP_R260000000008",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Noida, India)."
+    },
+    {
+      "id": "job-wd-6079fb2e90",
+      "company_id": "r1-rcm",
+      "company_name": "R1 RCM",
+      "domain": "medical-coding",
+      "title": "Medical Coding - OP",
+      "city": "Chennai",
+      "location": "Noida, India",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Noida-India/Medical-Coding---OP_R260000000007",
+      "source_ats": "Workday ATS",
+      "summary": "R1 RCM direct Workday posting (Noida, India)."
+    },
+    {
+      "id": "job-wd-66d56204db",
+      "company_id": "iqvia",
+      "company_name": "IQVIA",
+      "domain": "pharma-clinical",
+      "title": "Clinical Specialist / Stroke Rater – Urdu Speaking",
+      "city": "Chennai",
+      "location": "5 Locations",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://iqvia.wd1.myworkdayjobs.com/IQVIA/job/Hyderabad-Telangana-India/Clinical-Specialist---Stroke-Rater---Urdu-Speaking_R1575150",
+      "source_ats": "Workday ATS",
+      "summary": "IQVIA direct Workday posting (5 Locations)."
+    },
+    {
+      "id": "job-wd-373cadcc11",
+      "company_id": "iqvia",
+      "company_name": "IQVIA",
+      "domain": "pharma-clinical",
+      "title": "Clinical Specialist / Stroke Rater – Odia (Oryia)  Speaking",
+      "city": "Chennai",
+      "location": "6 Locations",
+      "posted_date": "Posted 30+ Days Ago",
+      "apply_url": "https://iqvia.wd1.myworkdayjobs.com/IQVIA/job/Kolkata-West-Bengal-India/Clinical-Specialist---Stroke-Rater---Odia--Oryia---Speaking_R1575153-1",
+      "source_ats": "Workday ATS",
+      "summary": "IQVIA direct Workday posting (6 Locations)."
+    },
+    {
       "id": "job-orc-46ff874a93",
       "company_id": "apollo-hospitals",
       "company_name": "Apollo Hospitals",
@@ -133,17 +250,17 @@
       "summary": "Apollo Hospitals Oracle Cloud requisition (Nellore, Andhra Pradesh, India)."
     },
     {
-      "id": "job-insh-a34f404085",
+      "id": "job-insh-b3e4310945",
       "company_id": "",
-      "company_name": "SmartGround Infotech Private Limited",
-      "domain": "medical-coding",
-      "title": "AR Caller",
-      "city": "Remote",
-      "location": "Remote / Work From Home (India)",
+      "company_name": "Janaas Consultancy Services",
+      "domain": "hospitals-diagnostics",
+      "title": "Medical Counsellor",
+      "city": "Chennai",
+      "location": "Chennai, Tamil Nadu",
       "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/remote-ar-caller-job-at-smartground-infotech-private-limited1794296031",
+      "apply_url": "https://internshala.com/job/detail/medical-counsellor-job-in-chennai-at-janaas-consultancy-services1793771828",
       "source_ats": "Internshala Jobs",
-      "summary": "AR Caller at SmartGround Infotech Private Limited (Remote / Work From Home (India))."
+      "summary": "Medical Counsellor at Janaas Consultancy Services (Chennai, Tamil Nadu)."
     },
     {
       "id": "job-insh-5b0dbecee2",
@@ -159,19 +276,6 @@
       "summary": "Pharmacist at Janaas Consultancy Services (Chennai, Tamil Nadu)."
     },
     {
-      "id": "job-insh-b3e4310945",
-      "company_id": "",
-      "company_name": "Janaas Consultancy Services",
-      "domain": "hospitals-diagnostics",
-      "title": "Medical Counsellor",
-      "city": "Chennai",
-      "location": "Chennai, Tamil Nadu",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/medical-counsellor-job-in-chennai-at-janaas-consultancy-services1793771828",
-      "source_ats": "Internshala Jobs",
-      "summary": "Medical Counsellor at Janaas Consultancy Services (Chennai, Tamil Nadu)."
-    },
-    {
       "id": "job-insh-770c1cff78",
       "company_id": "",
       "company_name": "Pfizer",
@@ -183,6 +287,19 @@
       "apply_url": "https://internshala.com/job/detail/associate-associate-data-manager-clinical-data-sciences-job-in-chennai-at-pfizer1796891466",
       "source_ats": "Internshala Jobs",
       "summary": "Associate, Associate Data Manager, Clinical Data Sciences at Pfizer (Chennai, Tamil Nadu)."
+    },
+    {
+      "id": "job-insh-f76776f4da",
+      "company_id": "",
+      "company_name": "Pfizer",
+      "domain": "medical-coding",
+      "title": "Manager, Clinical Data Scientist, Clinical Data Sciences",
+      "city": "Chennai",
+      "location": "Chennai, Tamil Nadu",
+      "posted_date": "Active",
+      "apply_url": "https://internshala.com/job/detail/fresher-manager-clinical-data-scientist-clinical-data-sciences-job-in-chennai-at-pfizer1796977917",
+      "source_ats": "Internshala Jobs",
+      "summary": "Manager, Clinical Data Scientist, Clinical Data Sciences at Pfizer (Chennai, Tamil Nadu)."
     },
     {
       "id": "job-insh-f660049a6a",
