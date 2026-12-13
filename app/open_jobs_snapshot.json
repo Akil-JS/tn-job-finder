@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-12T17:08:48",
-  "count": 15,
+  "updated_at": "2026-12-13T16:23:25",
+  "count": 12,
   "jobs": [
     {
       "id": "job-ecare-0965d7dd58",
@@ -131,45 +131,6 @@
       "apply_url": "https://cgs.fa.ap2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/39874",
       "source_ats": "Oracle Cloud ATS",
       "summary": "Apollo Hospitals Oracle Cloud requisition (Nellore, Andhra Pradesh, India)."
-    },
-    {
-      "id": "job-insh-5b0dbecee2",
-      "company_id": "",
-      "company_name": "Janaas Consultancy Services",
-      "domain": "hospitals-diagnostics",
-      "title": "Pharmacist",
-      "city": "Chennai",
-      "location": "Chennai, Tamil Nadu",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/pharmacist-job-in-chennai-at-janaas-consultancy-services1794465821",
-      "source_ats": "Internshala Jobs",
-      "summary": "Pharmacist at Janaas Consultancy Services (Chennai, Tamil Nadu)."
-    },
-    {
-      "id": "job-insh-b3e4310945",
-      "company_id": "",
-      "company_name": "Janaas Consultancy Services",
-      "domain": "hospitals-diagnostics",
-      "title": "Medical Counsellor",
-      "city": "Chennai",
-      "location": "Chennai, Tamil Nadu",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/medical-counsellor-job-in-chennai-at-janaas-consultancy-services1793771828",
-      "source_ats": "Internshala Jobs",
-      "summary": "Medical Counsellor at Janaas Consultancy Services (Chennai, Tamil Nadu)."
-    },
-    {
-      "id": "job-insh-f76776f4da",
-      "company_id": "",
-      "company_name": "Pfizer",
-      "domain": "medical-coding",
-      "title": "Manager, Clinical Data Scientist, Clinical Data Sciences",
-      "city": "Chennai",
-      "location": "Chennai, Tamil Nadu",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/fresher-manager-clinical-data-scientist-clinical-data-sciences-job-in-chennai-at-pfizer1796977917",
-      "source_ats": "Internshala Jobs",
-      "summary": "Manager, Clinical Data Scientist, Clinical Data Sciences at Pfizer (Chennai, Tamil Nadu)."
     },
     {
       "id": "job-insh-f660049a6a",
