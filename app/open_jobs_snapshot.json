@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-14T17:49:25",
-  "count": 13,
+  "updated_at": "2026-12-15T21:57:28",
+  "count": 12,
   "jobs": [
     {
       "id": "job-ecare-0965d7dd58",
@@ -131,19 +131,6 @@
       "apply_url": "https://cgs.fa.ap2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/39874",
       "source_ats": "Oracle Cloud ATS",
       "summary": "Apollo Hospitals Oracle Cloud requisition (Nellore, Andhra Pradesh, India)."
-    },
-    {
-      "id": "job-insh-da45223344",
-      "company_id": "",
-      "company_name": "Pfizer",
-      "domain": "medical-coding",
-      "title": "Senior Associate, Senior Data Manager, Clinical Data Sciences",
-      "city": "Chennai",
-      "location": "Chennai, Tamil Nadu",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/senior-associate-senior-data-manager-clinical-data-sciences-job-in-chennai-at-pfizer1797237066",
-      "source_ats": "Internshala Jobs",
-      "summary": "Senior Associate, Senior Data Manager, Clinical Data Sciences at Pfizer (Chennai, Tamil Nadu)."
     },
     {
       "id": "job-insh-f660049a6a",
