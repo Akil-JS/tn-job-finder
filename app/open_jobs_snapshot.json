@@ -1,20 +1,7 @@
 {
-  "updated_at": "2026-12-21T09:21:54",
-  "count": 24,
+  "updated_at": "2026-12-22T09:19:58",
+  "count": 14,
   "jobs": [
-    {
-      "id": "job-wd-9bea6e4168",
-      "company_id": "corrohealth",
-      "company_name": "CorroHealth (Visionary RCM)",
-      "domain": "medical-coding",
-      "title": "Sr Executive - Clinical Documentation",
-      "city": "Chennai",
-      "location": "4 Locations",
-      "posted_date": "Posted 4 Days Ago",
-      "apply_url": "https://corrohealth.wd1.myworkdayjobs.com/CorroHealthIndia/job/Bangalore/Sr-Executive---Clinical-Documentation_JR106031",
-      "source_ats": "Workday ATS",
-      "summary": "CorroHealth (Visionary RCM) direct Workday posting (4 Locations)."
-    },
     {
       "id": "job-ecare-0965d7dd58",
       "company_id": "ecare-india",
@@ -120,123 +107,6 @@
       "summary": "e-Care India Pvt Ltd direct Chennai healthcare RCM / billing requisition."
     },
     {
-      "id": "job-wd-ae7da5b6d6",
-      "company_id": "r1-rcm",
-      "company_name": "R1 RCM",
-      "domain": "medical-coding",
-      "title": "Medical Coding : IP-DRG",
-      "city": "Chennai",
-      "location": "2 Locations",
-      "posted_date": "Posted 30+ Days Ago",
-      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Hyderabad-India/Medical-Coding---IP-DRG_R220000001977",
-      "source_ats": "Workday ATS",
-      "summary": "R1 RCM direct Workday posting (2 Locations)."
-    },
-    {
-      "id": "job-wd-d7242d7042",
-      "company_id": "r1-rcm",
-      "company_name": "R1 RCM",
-      "domain": "medical-coding",
-      "title": "Medical Coding - Certified Freshers (IP & OP)",
-      "city": "Chennai",
-      "location": "Hyderabad, India",
-      "posted_date": "Posted 30+ Days Ago",
-      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Hyderabad-India/Medical-Coding---Certified-Freshers--IP---OP-_R260000000003",
-      "source_ats": "Workday ATS",
-      "summary": "R1 RCM direct Workday posting (Hyderabad, India)."
-    },
-    {
-      "id": "job-wd-3c67f929a6",
-      "company_id": "r1-rcm",
-      "company_name": "R1 RCM",
-      "domain": "medical-coding",
-      "title": "Medical Coding - IP",
-      "city": "Chennai",
-      "location": "Chennai, India",
-      "posted_date": "Posted 30+ Days Ago",
-      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Chennai-India/Medical-Coding---IP_R260000000006-2",
-      "source_ats": "Workday ATS",
-      "summary": "R1 RCM direct Workday posting (Chennai, India)."
-    },
-    {
-      "id": "job-wd-68a327fa34",
-      "company_id": "r1-rcm",
-      "company_name": "R1 RCM",
-      "domain": "medical-coding",
-      "title": "Medical Coding - IP",
-      "city": "Chennai",
-      "location": "Hyderabad, India",
-      "posted_date": "Posted 30+ Days Ago",
-      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Hyderabad-India/Medical-Coding---IP_R260000000002-2",
-      "source_ats": "Workday ATS",
-      "summary": "R1 RCM direct Workday posting (Hyderabad, India)."
-    },
-    {
-      "id": "job-wd-f98a76e2f8",
-      "company_id": "r1-rcm",
-      "company_name": "R1 RCM",
-      "domain": "medical-coding",
-      "title": "Medical Coding - IP",
-      "city": "Chennai",
-      "location": "Noida, India",
-      "posted_date": "Posted 30+ Days Ago",
-      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Noida-India/Medical-Coding---IP_R260000000008",
-      "source_ats": "Workday ATS",
-      "summary": "R1 RCM direct Workday posting (Noida, India)."
-    },
-    {
-      "id": "job-wd-6079fb2e90",
-      "company_id": "r1-rcm",
-      "company_name": "R1 RCM",
-      "domain": "medical-coding",
-      "title": "Medical Coding - OP",
-      "city": "Chennai",
-      "location": "Noida, India",
-      "posted_date": "Posted 30+ Days Ago",
-      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Noida-India/Medical-Coding---OP_R260000000007",
-      "source_ats": "Workday ATS",
-      "summary": "R1 RCM direct Workday posting (Noida, India)."
-    },
-    {
-      "id": "job-wd-b19079aeed",
-      "company_id": "r1-rcm",
-      "company_name": "R1 RCM",
-      "domain": "medical-coding",
-      "title": "Medical Coding - OP",
-      "city": "Chennai",
-      "location": "Chennai, India",
-      "posted_date": "Posted 30+ Days Ago",
-      "apply_url": "https://r1rcm.wd1.myworkdayjobs.com/R1RCM/job/Chennai-India/Medical-Coding---OP_R260000000005",
-      "source_ats": "Workday ATS",
-      "summary": "R1 RCM direct Workday posting (Chennai, India)."
-    },
-    {
-      "id": "job-wd-66d56204db",
-      "company_id": "iqvia",
-      "company_name": "IQVIA",
-      "domain": "pharma-clinical",
-      "title": "Clinical Specialist / Stroke Rater – Urdu Speaking",
-      "city": "Chennai",
-      "location": "5 Locations",
-      "posted_date": "Posted 30+ Days Ago",
-      "apply_url": "https://iqvia.wd1.myworkdayjobs.com/IQVIA/job/Hyderabad-Telangana-India/Clinical-Specialist---Stroke-Rater---Urdu-Speaking_R1575150",
-      "source_ats": "Workday ATS",
-      "summary": "IQVIA direct Workday posting (5 Locations)."
-    },
-    {
-      "id": "job-wd-373cadcc11",
-      "company_id": "iqvia",
-      "company_name": "IQVIA",
-      "domain": "pharma-clinical",
-      "title": "Clinical Specialist / Stroke Rater – Odia (Oryia)  Speaking",
-      "city": "Chennai",
-      "location": "6 Locations",
-      "posted_date": "Posted 30+ Days Ago",
-      "apply_url": "https://iqvia.wd1.myworkdayjobs.com/IQVIA/job/Kolkata-West-Bengal-India/Clinical-Specialist---Stroke-Rater---Odia--Oryia---Speaking_R1575153-1",
-      "source_ats": "Workday ATS",
-      "summary": "IQVIA direct Workday posting (6 Locations)."
-    },
-    {
       "id": "job-wd-8cdffa8937",
       "company_id": "piramal-pharma",
       "company_name": "Piramal Pharma Limited",
@@ -244,7 +114,7 @@
       "title": "Deputy Manager-Pilot Plant",
       "city": "Chennai",
       "location": "2 Locations",
-      "posted_date": "Posted 5 Days Ago",
+      "posted_date": "Posted 6 Days Ago",
       "apply_url": "https://piramalpharma.wd102.myworkdayjobs.com/PIRAMAL_EXTERNAL_CAREERS/job/Ennore-TN/Deputy-Manager-Pilot-Plant_R00004718",
       "source_ats": "Workday ATS",
       "summary": "Piramal Pharma Limited direct Workday posting (2 Locations)."
@@ -289,19 +159,6 @@
       "summary": "Insurance Verification Specialist - RCM at Anand Techverce LLP (Chennai, Tamil Nadu)."
     },
     {
-      "id": "job-insh-66233e38d5",
-      "company_id": "",
-      "company_name": "Clinogenesis Research Institute",
-      "domain": "pharma-clinical",
-      "title": "Clinical Research Associate - Freshers Only",
-      "city": "Remote",
-      "location": "Remote / Work From Home (India)",
-      "posted_date": "Active",
-      "apply_url": "https://internshala.com/job/detail/fresher-remote-clinical-research-associate-freshers-only-job-at-clinogenesis-research-institute1795631466",
-      "source_ats": "Internshala Jobs",
-      "summary": "Clinical Research Associate - Freshers Only at Clinogenesis Research Institute (Remote / Work From Home (India))."
-    },
-    {
       "id": "job-insh-f660049a6a",
       "company_id": "",
       "company_name": "Clinogenesis Research Institute",
@@ -313,6 +170,19 @@
       "apply_url": "https://internshala.com/job/detail/fresher-remote-associate-pharmacovigilance-freshers-job-at-clinogenesis-research-institute1795631465",
       "source_ats": "Internshala Jobs",
       "summary": "Associate Pharmacovigilance - Freshers at Clinogenesis Research Institute (Remote / Work From Home (India))."
+    },
+    {
+      "id": "job-insh-66233e38d5",
+      "company_id": "",
+      "company_name": "Clinogenesis Research Institute",
+      "domain": "pharma-clinical",
+      "title": "Clinical Research Associate - Freshers Only",
+      "city": "Remote",
+      "location": "Remote / Work From Home (India)",
+      "posted_date": "Active",
+      "apply_url": "https://internshala.com/job/detail/fresher-remote-clinical-research-associate-freshers-only-job-at-clinogenesis-research-institute1795631466",
+      "source_ats": "Internshala Jobs",
+      "summary": "Clinical Research Associate - Freshers Only at Clinogenesis Research Institute (Remote / Work From Home (India))."
     }
   ]
 }
